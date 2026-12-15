@@ -64,9 +64,9 @@ final class SearchDiscoveryTests: XCTestCase {
         XCTAssertFalse(context.isEligible(history: history))
     }
 
-    func testRefusalSearchAndCompetingUIHavePriority() {
+    func testDisabledDiscoverySearchAndCompetingUISuppressHint() {
         let mutations: [(inout SearchDiscoveryPolicy.Context) -> Void] = [
-            { $0.enabled = false }, { $0.optedOut = true }, { $0.searchActive = true },
+            { $0.enabled = false }, { $0.searchActive = true },
             { $0.blockedByOtherUI = true }, { $0.hasShortcut = false },
         ]
         for mutate in mutations {

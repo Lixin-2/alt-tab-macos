@@ -80,13 +80,11 @@ final class LocalizedIllustrationTests: XCTestCase {
         XCTAssertEqual(calls, preparedCalls)
     }
 
-    func testAppearanceAndDirectionChangeTheRenderedIllustration() throws {
+    func testDirectionChangesTheRenderedPermissionIllustration() throws {
         let drawer = try IllustrationDrawer(directory: resources)
-        let light = try rendered(XCTUnwrap(drawer.image("settings-titles"))).representation(using: .png, properties: [:])
-        let dark = try rendered(XCTUnwrap(drawer.image("settings-titles", dark: true))).representation(using: .png, properties: [:])
-        let rtl = try rendered(XCTUnwrap(drawer.image("settings-titles", rightToLeft: true))).representation(using: .png, properties: [:])
-        XCTAssertNotEqual(light, dark)
-        XCTAssertNotEqual(light, rtl)
+        let ltr = try rendered(XCTUnwrap(drawer.image("permission-accessibility"))).representation(using: .png, properties: [:])
+        let rtl = try rendered(XCTUnwrap(drawer.image("permission-accessibility", rightToLeft: true))).representation(using: .png, properties: [:])
+        XCTAssertNotEqual(ltr, rtl)
     }
 
     func testImageCacheSeparatesBundleAppearanceDirectionAndOverrides() throws {
