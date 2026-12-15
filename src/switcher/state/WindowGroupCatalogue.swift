@@ -24,10 +24,17 @@ enum WindowGroupStep {
 
 struct WindowGroupCatalogue: Codable {
     private(set) var groups = [WindowGroup]()
-    private(set) var scope: WindowGroupScope = .all
+    private var savedScope: WindowGroupScope = .ungrouped
     private var assignments = [WindowGroupMember: UUID]()
 
-    var scopes: [WindowGroupScope] { [.all, .ungrouped] + groups.map { .group($0.id) } }
+    private enum CodingKeys: String, CodingKey {
+        case groups, assignments
+        case savedScope = "scope"
+    }
+
+    var scope: WindowGroupScope { savedScope == .all ? .ungrouped : savedScope }
+
+    var scopes: [WindowGroupScope] { [.ungrouped] + groups.map { .group($0.id) } }
 
     func scope(after step: WindowGroupStep) -> WindowGroupScope {
         let scopes = scopes
@@ -50,7 +57,7 @@ struct WindowGroupCatalogue: Codable {
 
     mutating func select(_ newScope: WindowGroupScope) {
         if case .group(let id) = newScope, !groups.contains(where: { $0.id == id }) { return }
-        scope = newScope
+        savedScope = newScope == .all ? .ungrouped : newScope
     }
 
     mutating func add(_ name: String) -> UUID? {
@@ -71,7 +78,7 @@ struct WindowGroupCatalogue: Codable {
         guard let index = groups.firstIndex(where: { $0.id == id }) else { return false }
         groups.remove(at: index)
         assignments = assignments.filter { $0.value != id }
-        if scope == .group(id) { scope = .all }
+        if scope == .group(id) { savedScope = .ungrouped }
         return true
     }
 

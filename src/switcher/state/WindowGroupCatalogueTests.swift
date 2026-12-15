@@ -10,12 +10,19 @@ final class WindowGroupCatalogueTests: XCTestCase {
         let first = try XCTUnwrap(catalogue.add("Projects"))
         let last = try XCTUnwrap(catalogue.add("Communication"))
         XCTAssertEqual(catalogue.scope(after: .previous), .group(last))
-        for scope in [WindowGroupScope.ungrouped, .group(first), .group(last), .all] {
+        for scope in [WindowGroupScope.group(first), .group(last), .ungrouped] {
             XCTAssertEqual(catalogue.scope(after: .next), scope)
             catalogue.select(scope)
         }
         catalogue.select(.group(last))
         XCTAssertEqual(catalogue.scope(after: .previous), .group(first))
+    }
+
+    func testLegacyAllWindowsScopeRestoresAsUngrouped() throws {
+        let data = Data(#"{"groups":[],"scope":{"all":{}},"assignments":[]}"#.utf8)
+        let restored = try JSONDecoder().decode(WindowGroupCatalogue.self, from: data)
+        XCTAssertEqual(restored.scope, .ungrouped)
+        XCTAssertEqual(restored.scopes, [.ungrouped])
     }
 
     func testScopesSeparateWindowsInTheSameApplication() throws {
@@ -59,7 +66,7 @@ final class WindowGroupCatalogueTests: XCTestCase {
         let stored = try JSONEncoder().encode(catalogue)
         let restored = try JSONDecoder().decode(WindowGroupCatalogue.self, from: stored)
         XCTAssertEqual(restored.groups.map(\.id), [communication])
-        XCTAssertEqual(restored.scope, .all)
+        XCTAssertEqual(restored.scope, .ungrouped)
         XCTAssertTrue(restored.allows(editor, in: .ungrouped))
         XCTAssertEqual(restored.group(of: otherEditor), communication)
     }

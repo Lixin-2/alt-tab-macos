@@ -50,7 +50,7 @@ enum WindowGroups {
         guard catalogue.remove(id) else { return }
         saveCatalogueChange()
         if let session = SwitcherSession.current, session.windowGroupScope == .group(id) {
-            session.windowGroupScope = WindowGroupScope.all
+            session.windowGroupScope = catalogue.scope
             App.refreshUiAfterWindowGroupChange()
         }
     }
@@ -78,7 +78,6 @@ final class WindowGroupControls: NSObject {
     static let height: CGFloat = 25
     static let spacing: CGFloat = 9
     static let minimumWidth: CGFloat = 190
-    private let all = NSLocalizedString("All Windows", comment: "")
     private let ungrouped = NSLocalizedString("Ungrouped Windows", comment: "")
     private lazy var picker: NSButton = {
         let button = NSButton(title: "", target: self, action: #selector(showGroups(_:)))
@@ -92,7 +91,7 @@ final class WindowGroupControls: NSObject {
     var view: NSView { picker }
 
     func prepare() {
-        let scope = SwitcherSession.current?.windowGroupScope ?? .all
+        let scope = SwitcherSession.current?.windowGroupScope ?? .ungrouped
         let label = String(format: NSLocalizedString("Window Group · %@", comment: ""), scopeTitle(scope))
         if picker.title != label {
             picker.title = label
@@ -168,9 +167,8 @@ final class WindowGroupControls: NSObject {
 
     private func scopeTitle(_ scope: WindowGroupScope) -> String {
         switch scope {
-            case .all: return all
-            case .ungrouped: return ungrouped
-            case .group(let id): return WindowGroups.catalogue.groups.first { $0.id == id }?.name ?? all
+            case .all, .ungrouped: return ungrouped
+            case .group(let id): return WindowGroups.catalogue.groups.first { $0.id == id }?.name ?? ungrouped
         }
     }
 

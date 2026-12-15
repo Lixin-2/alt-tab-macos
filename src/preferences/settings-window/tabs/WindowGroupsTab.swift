@@ -141,7 +141,16 @@ final class WindowGroupsTab: NSView, NSTableViewDataSource, NSTableViewDelegate 
         let label = NSTextField(labelWithString: groups[row].name)
         label.lineBreakMode = .byTruncatingTail
         label.toolTip = groups[row].name
-        return label
+        let cell = NSTableCellView()
+        label.translatesAutoresizingMaskIntoConstraints = false
+        cell.addSubview(label)
+        cell.textField = label
+        NSLayoutConstraint.activate([
+            label.leadingAnchor.constraint(equalTo: cell.leadingAnchor),
+            label.trailingAnchor.constraint(equalTo: cell.trailingAnchor),
+            label.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
+        ])
+        return cell
     }
 
     func tableViewSelectionDidChange(_ notification: Notification) {
