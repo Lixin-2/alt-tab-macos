@@ -15,7 +15,7 @@ class CursorEvents {
     private static var shouldBeEnabled: Bool!
     private static var mouseDownTarget: NSView?
     private static weak var mouseDownWindow: Window?
-    private static var mouseDownInsideSearchField = false
+    private static var mouseDownInsideControl = false
     private static var searchHintClick = SearchDiscoveryPolicy.Click()
     /// true once the tap has observed a leftMouseDown since the switcher showed (reset per gesture and on
     /// each show). A drag from another app started before the switcher showed, so its down was never seen —
@@ -81,16 +81,18 @@ class CursorEvents {
         mouseDownTarget = nil
         mouseDownWindow = nil
         if searchHintClick.begin(inside: SearchDiscoveryHint.shared.contains(screenPoint)) {
-            mouseDownInsideSearchField = false
+            mouseDownInsideControl = false
             return Unmanaged.passUnretained(cgEvent)
         }
         if TilesView.hasMarkedText() || ContextMenuEvents.isMenuOpen { return Unmanaged.passUnretained(cgEvent) }
         let point = TilesPanel.shared.convertPoint(fromScreen: screenPoint)
-        if isPointerInsideSearchField(point) {
-            mouseDownInsideSearchField = true
+        let insideGroupPicker = isPointerInsideGroupPicker(point)
+        if insideGroupPicker || isPointerInsideSearchField(point) {
+            if insideGroupPicker { SwitcherSession.current?.forceDoNothingOnRelease = true }
+            mouseDownInsideControl = true
             return Unmanaged.passUnretained(cgEvent)
         }
-        mouseDownInsideSearchField = false
+        mouseDownInsideControl = false
         guard isPointerInsideUi(point) else { return nil }
         let overlay = TilesView.thumbnailOverView
         let location = overlay.convert(point, from: nil)
@@ -118,8 +120,8 @@ class CursorEvents {
         }
         if TilesView.hasMarkedText() || ContextMenuEvents.isMenuOpen { return Unmanaged.passUnretained(cgEvent) }
         let point = TilesPanel.shared.convertPoint(fromScreen: screenPoint)
-        if mouseDownInsideSearchField || isPointerInsideSearchField(point) {
-            mouseDownInsideSearchField = false
+        if mouseDownInsideControl || isPointerInsideSearchField(point) || isPointerInsideGroupPicker(point) {
+            mouseDownInsideControl = false
             return Unmanaged.passUnretained(cgEvent)
         }
         guard isPointerInsideUi(point) else {
@@ -198,6 +200,11 @@ class CursorEvents {
         let searchField = TilesView.searchField
         if searchField.isHidden { return false }
         return searchField.bounds.contains(searchField.convert(point, from: nil))
+    }
+
+    private static func isPointerInsideGroupPicker(_ point: CGPoint) -> Bool {
+        let picker = WindowGroupControls.shared.view
+        return picker.window === TilesPanel.shared && picker.bounds.contains(picker.convert(point, from: nil))
     }
 
 }

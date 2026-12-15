@@ -1,0 +1,48 @@
+import XCTest
+
+final class WindowGroupCatalogueTests: XCTestCase {
+    private let editor = WindowGroupMember(windowId: 10, processId: 42, processLaunchTime: 100)
+    private let otherEditor = WindowGroupMember(windowId: 11, processId: 42, processLaunchTime: 100)
+
+    func testScopesSeparateWindowsInTheSameApplication() throws {
+        var catalogue = WindowGroupCatalogue()
+        let development = try XCTUnwrap(catalogue.add("Development"))
+        let communication = try XCTUnwrap(catalogue.add("Communication"))
+        catalogue.assign(editor, to: development)
+        catalogue.assign(otherEditor, to: communication)
+        XCTAssertTrue(catalogue.allows(editor, in: .group(development)))
+        XCTAssertFalse(catalogue.allows(otherEditor, in: .group(development)))
+        XCTAssertTrue(catalogue.allows(otherEditor, in: .all))
+        XCTAssertFalse(catalogue.allows(editor, in: .ungrouped))
+        XCTAssertTrue(catalogue.allows(nil, in: .ungrouped))
+        catalogue.assign(editor, to: nil)
+        XCTAssertTrue(catalogue.allows(editor, in: .ungrouped))
+    }
+
+    func testNamesAndMissingGroupsAreValidated() throws {
+        var catalogue = WindowGroupCatalogue()
+        let development = try XCTUnwrap(catalogue.add(" Development "))
+        let communication = try XCTUnwrap(catalogue.add("Communication"))
+        XCTAssertNil(catalogue.add("development"))
+        XCTAssertNil(catalogue.add("  "))
+        XCTAssertFalse(catalogue.rename(communication, to: "Development"))
+        XCTAssertTrue(catalogue.rename(development, to: "Projects"))
+        XCTAssertEqual(catalogue.groups.first?.name, "Projects")
+        catalogue.select(.group(development))
+        catalogue.select(.group(UUID()))
+        XCTAssertEqual(catalogue.scope, .group(development))
+    }
+
+    func testAssignmentsRoundTripWithoutFollowingAReusedProcess() throws {
+        var catalogue = WindowGroupCatalogue()
+        let group = try XCTUnwrap(catalogue.add("Projects"))
+        catalogue.select(.group(group))
+        catalogue.assign(editor, to: group)
+        let stored = try JSONEncoder().encode(catalogue)
+        let restored = try JSONDecoder().decode(WindowGroupCatalogue.self, from: stored)
+        XCTAssertEqual(restored.scope, .group(group))
+        XCTAssertEqual(restored.group(of: editor), group)
+        let relaunched = WindowGroupMember(windowId: 10, processId: 42, processLaunchTime: 101)
+        XCTAssertNil(restored.group(of: relaunched))
+    }
+}

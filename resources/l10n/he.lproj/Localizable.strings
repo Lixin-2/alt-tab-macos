@@ -374,3 +374,12 @@
 "Not now" = "לא עכשיו";
 "Search, extra shortcuts and App Icons are a one-time purchase away." = "חיפוש, קיצורים נוספים ואייקוני יישומים זמינים ברכישה חד־פעמית.";
 "You've used AltTab %@ times over the last %d months." = "השתמשת ב־AltTab %1$@ פעמים במהלך %2$d החודשים האחרונים.";
+
+"Ungrouped Windows" = "חלונות ללא קבוצה";
+"Window Group · %@" = "קבוצת חלונות · %@";
+"New Window Group…" = "קבוצת חלונות חדשה…";
+"Rename Window Group…" = "שינוי שם קבוצת החלונות…";
+"Remove from Window Group" = "הסרה מקבוצת החלונות";
+"Move Window to New Group…" = "העברת החלון לקבוצה חדשה…";
+"Window Group Name" = "שם קבוצת החלונות";
+"Enter a unique window group name." = "יש להזין שם ייחודי לקבוצת החלונות.";

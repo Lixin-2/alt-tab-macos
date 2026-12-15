@@ -1,0 +1,186 @@
+import Cocoa
+
+enum WindowGroups {
+    private static let key = "windowGroupCatalogue"
+    private(set) static var catalogue = UserDefaults.standard.data(forKey: key)
+        .flatMap { try? JSONDecoder().decode(WindowGroupCatalogue.self, from: $0) } ?? WindowGroupCatalogue()
+
+    static func member(_ window: Window) -> WindowGroupMember? {
+        guard let id = window.cgWindowId, !window.isWindowlessApp,
+              let launched = window.application.processLaunchTime else { return nil }
+        return WindowGroupMember(windowId: id, processId: window.application.pid, processLaunchTime: launched)
+    }
+
+    static func allows(_ window: Window, in scope: WindowGroupScope) -> Bool {
+        scope == .all || catalogue.allows(member(window), in: scope)
+    }
+
+    static func select(_ scope: WindowGroupScope) {
+        catalogue.select(scope)
+        save()
+    }
+
+    static func add(_ name: String) -> UUID? {
+        guard let id = catalogue.add(name) else { return nil }
+        save()
+        return id
+    }
+
+    static func rename(_ id: UUID, to name: String) -> Bool {
+        guard catalogue.rename(id, to: name) else { return false }
+        save()
+        return true
+    }
+
+    static func assign(_ member: WindowGroupMember, to group: UUID?) {
+        guard let window = Windows.byWindowId[member.windowId], Self.member(window) == member else { return }
+        catalogue.assign(member, to: group)
+        save()
+    }
+
+    private static func save() {
+        if let data = try? JSONEncoder().encode(catalogue) {
+            UserDefaults.standard.set(data, forKey: key)
+        }
+    }
+}
+
+final class WindowGroupControls: NSObject {
+    static let shared = WindowGroupControls()
+    static let height: CGFloat = 25
+    static let spacing: CGFloat = 9
+    static let minimumWidth: CGFloat = 190
+    private let all = NSLocalizedString("All Windows", comment: "")
+    private let ungrouped = NSLocalizedString("Ungrouped Windows", comment: "")
+    private lazy var picker: NSButton = {
+        let button = NSButton(title: "", target: self, action: #selector(showGroups(_:)))
+        button.bezelStyle = .rounded
+        button.image = NSImage(systemSymbolName: "chevron.down", accessibilityDescription: nil)
+        button.imagePosition = .imageTrailing
+        button.cell?.lineBreakMode = .byTruncatingTail
+        return button
+    }()
+
+    var view: NSView { picker }
+
+    func prepare() {
+        let scope = SwitcherSession.current?.windowGroupScope ?? .all
+        let title: String
+        switch scope {
+            case .all: title = all
+            case .ungrouped: title = ungrouped
+            case .group(let id): title = WindowGroups.catalogue.groups.first { $0.id == id }?.name ?? all
+        }
+        let label = String(format: NSLocalizedString("Window Group · %@", comment: ""), title)
+        if picker.title != label {
+            picker.title = label
+            picker.setAccessibilityLabel(label)
+            picker.toolTip = label
+        }
+    }
+
+    @objc private func showGroups(_ sender: NSButton) {
+        guard let session = SwitcherSession.current else { return }
+        session.forceDoNothingOnRelease = true
+        let menu = NSMenu()
+        add(all, #selector(selectGroup(_:)), .all, to: menu)
+        add(ungrouped, #selector(selectGroup(_:)), .ungrouped, to: menu)
+        for group in WindowGroups.catalogue.groups {
+            add(group.name, #selector(selectGroup(_:)), .group(group.id), to: menu)
+        }
+        menu.addItem(.separator())
+        addAction(NSLocalizedString("New Window Group…", comment: ""), #selector(createGroup(_:)), nil, to: menu)
+        if case .group(let id) = session.windowGroupScope {
+            addAction(NSLocalizedString("Rename Window Group…", comment: ""), #selector(renameGroup(_:)), id, to: menu)
+        }
+        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: sender.bounds.minY), in: sender)
+    }
+
+    func assignmentMenu(for window: Window) -> NSMenu? {
+        guard let member = WindowGroups.member(window), let session = SwitcherSession.current else { return nil }
+        session.forceDoNothingOnRelease = true
+        let menu = NSMenu()
+        let assigned = WindowGroups.catalogue.group(of: member)
+        for group in WindowGroups.catalogue.groups {
+            let item = addAction(group.name, #selector(moveWindow(_:)), Move(member: member, group: group.id), to: menu)
+            item.state = group.id == assigned ? .on : .off
+        }
+        if assigned != nil {
+            addAction(NSLocalizedString("Remove from Window Group", comment: ""),
+                      #selector(moveWindow(_:)), Move(member: member, group: nil), to: menu)
+        }
+        if !menu.items.isEmpty { menu.addItem(.separator()) }
+        addAction(NSLocalizedString("Move Window to New Group…", comment: ""),
+                  #selector(createGroup(_:)), member, to: menu)
+        return menu
+    }
+
+    @objc private func selectGroup(_ item: NSMenuItem) {
+        guard let scope = item.representedObject as? WindowGroupScope, let session = SwitcherSession.current,
+              session.windowGroupScope != scope else { return }
+        WindowGroups.select(scope)
+        session.windowGroupScope = WindowGroups.catalogue.scope
+        App.refreshUiAfterWindowGroupChange()
+    }
+
+    @objc private func moveWindow(_ item: NSMenuItem) {
+        guard let move = item.representedObject as? Move else { return }
+        WindowGroups.assign(move.member, to: move.group)
+        App.refreshUiAfterWindowGroupChange()
+    }
+
+    @objc private func createGroup(_ item: NSMenuItem) {
+        let member = item.representedObject as? WindowGroupMember
+        editName(NSLocalizedString("New Window Group…", comment: ""), initial: "") { name in
+            guard let id = WindowGroups.add(name) else { return false }
+            if let member { WindowGroups.assign(member, to: id) }
+            return true
+        }
+    }
+
+    @objc private func renameGroup(_ item: NSMenuItem) {
+        guard let id = item.representedObject as? UUID,
+              let group = WindowGroups.catalogue.groups.first(where: { $0.id == id }) else { return }
+        editName(NSLocalizedString("Rename Window Group…", comment: ""), initial: group.name) {
+            WindowGroups.rename(id, to: $0)
+        }
+    }
+
+    private func editName(_ title: String, initial: String, save: @escaping (String) -> Bool) {
+        App.hideUi(afterDismissal: {
+            App.shared.activate(ignoringOtherApps: true)
+            let field = NSTextField(string: initial)
+            field.frame.size = NSSize(width: 240, height: 24)
+            field.placeholderString = NSLocalizedString("Window Group Name", comment: "")
+            let alert = NSAlert()
+            alert.messageText = title
+            alert.accessoryView = field
+            alert.addButton(withTitle: NSLocalizedString("OK", comment: ""))
+            alert.addButton(withTitle: NSLocalizedString("Cancel", comment: ""))
+            alert.window.initialFirstResponder = field
+            while alert.runModal() == .alertFirstButtonReturn {
+                if save(field.stringValue) { return }
+                alert.informativeText = NSLocalizedString("Enter a unique window group name.", comment: "")
+            }
+        })
+    }
+
+    private func add(_ title: String, _ action: Selector, _ scope: WindowGroupScope, to menu: NSMenu) {
+        let item = addAction(title, action, scope, to: menu)
+        item.state = SwitcherSession.current?.windowGroupScope == scope ? .on : .off
+    }
+
+    @discardableResult
+    private func addAction(_ title: String, _ action: Selector, _ payload: Any?, to menu: NSMenu) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
+        item.target = self
+        item.representedObject = payload
+        menu.addItem(item)
+        return item
+    }
+
+    private struct Move {
+        let member: WindowGroupMember
+        let group: UUID?
+    }
+}

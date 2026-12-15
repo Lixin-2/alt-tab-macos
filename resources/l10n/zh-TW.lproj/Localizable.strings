@@ -374,3 +374,12 @@
 "Not now" = "暫時不用";
 "Search, extra shortcuts and App Icons are a one-time purchase away." = "只需一次購買，即可使用搜尋、更多快捷鍵和 App 圖像。";
 "You've used AltTab %@ times over the last %d months." = "過去 %2$d 個月裡，你使用了 AltTab %1$@ 次。";
+
+"Ungrouped Windows" = "未分組視窗";
+"Window Group · %@" = "視窗群組 · %@";
+"New Window Group…" = "新增視窗群組…";
+"Rename Window Group…" = "重新命名視窗群組…";
+"Remove from Window Group" = "從視窗群組移除";
+"Move Window to New Group…" = "將視窗移至新群組…";
+"Window Group Name" = "視窗群組名稱";
+"Enter a unique window group name." = "請輸入未使用的視窗群組名稱。";

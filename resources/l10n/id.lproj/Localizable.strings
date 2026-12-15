@@ -374,3 +374,12 @@
 "Not now" = "Tidak sekarang";
 "Search, extra shortcuts and App Icons are a one-time purchase away." = "Pencarian, pintasan tambahan, dan Ikon App tersedia dengan sekali pembelian.";
 "You've used AltTab %@ times over the last %d months." = "Anda telah menggunakan AltTab %1$@ kali selama %2$d bulan terakhir.";
+
+"Ungrouped Windows" = "Jendela tanpa grup";
+"Window Group · %@" = "Grup jendela · %@";
+"New Window Group…" = "Grup jendela baru…";
+"Rename Window Group…" = "Ubah nama grup jendela…";
+"Remove from Window Group" = "Keluarkan dari grup jendela";
+"Move Window to New Group…" = "Pindahkan jendela ke grup baru…";
+"Window Group Name" = "Nama grup jendela";
+"Enter a unique window group name." = "Masukkan nama grup jendela yang unik.";

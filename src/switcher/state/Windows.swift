@@ -49,7 +49,10 @@ class Windows {
     private static var shouldRestoreDefaultSelectionOnSearchClear = false
 
     static func shouldDisplay(_ window: Window) -> Bool {
-        window.shouldShowTheUser && Search.matches(window, query: (SwitcherSession.current?.searchQuery ?? ""))
+        let session = SwitcherSession.current
+        return window.shouldShowTheUser
+            && WindowGroups.allows(window, in: session?.windowGroupScope ?? .all)
+            && Search.matches(window, query: session?.searchQuery ?? "")
     }
 
     static func updateSearchQuery(_ query: String) {
@@ -116,8 +119,9 @@ class Windows {
     static func refreshWhichWindowsToShowTheUser() {
         guard Preferences.showsOneWindowPerApp() else { return }
         let current = AttentionEngine.currentUserContext
+        let scope = SwitcherSession.current?.windowGroupScope ?? .all
         for (pid, windows) in Dictionary(grouping: list, by: { $0.application.pid }) {
-            let eligible = windows.filter { $0.shouldShowTheUser }
+            let eligible = windows.filter { $0.shouldShowTheUser && WindowGroups.allows($0, in: scope) }
             let currentWid = current.pid == pid ? current.wid : nil
             let lastAttendedWid = AttentionEngine.lastAttendedWindow(pid)
             let candidates = eligible.map {

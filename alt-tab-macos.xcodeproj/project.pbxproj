@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A11520261215000000000002 /* WindowGroupCatalogue.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11520261215000000000001 /* WindowGroupCatalogue.swift */; };
+		A11520261215000000000003 /* WindowGroupCatalogue.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11520261215000000000001 /* WindowGroupCatalogue.swift */; };
+		A11520261215000000000005 /* WindowGroupControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11520261215000000000004 /* WindowGroupControls.swift */; };
+		A11520261215000000000007 /* WindowGroupCatalogueTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11520261215000000000006 /* WindowGroupCatalogueTests.swift */; };
 		A11420261114000000000005 /* StatusItemLifecycleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11420261114000000000001 /* StatusItemLifecycleTests.swift */; };
 		A11420261114000000000004 /* StatusItemLifecycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11420261114000000000000 /* StatusItemLifecycle.swift */; };
 		A11420261114000000000003 /* StatusItemLifecycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11420261114000000000000 /* StatusItemLifecycle.swift */; };
@@ -524,6 +528,10 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A11520261215000000000001 /* WindowGroupCatalogue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowGroupCatalogue.swift; sourceTree = "<group>"; };
+		A11520261215000000000004 /* WindowGroupControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowGroupControls.swift; sourceTree = "<group>"; };
+		A11520261215000000000006 /* WindowGroupCatalogueTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowGroupCatalogueTests.swift; sourceTree = "<group>"; };
+		A11520261215000000000008 /* WindowGroupCatalogueSpecs.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = WindowGroupCatalogueSpecs.md; sourceTree = "<group>"; };
 		A11420261114000000000002 /* StatusItemLifecycleSpecs.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = StatusItemLifecycleSpecs.md; sourceTree = "<group>"; };
 		A11420261114000000000001 /* StatusItemLifecycleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusItemLifecycleTests.swift; sourceTree = "<group>"; };
 		A11420261114000000000000 /* StatusItemLifecycle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusItemLifecycle.swift; sourceTree = "<group>"; };
@@ -1274,6 +1282,9 @@
 				5F117E41000000000000F001 /* PhantomWindowDetector.swift */,
 				5E7C0F70000000000000E001 /* ExceptionMatcher.swift */,
 				5E0DE2A0000000000000D001 /* WindowOrderResolver.swift */,
+				A11520261215000000000001 /* WindowGroupCatalogue.swift */,
+				A11520261215000000000006 /* WindowGroupCatalogueTests.swift */,
+				A11520261215000000000008 /* WindowGroupCatalogueSpecs.md */,
 				5E7AB00000000000000D2001 /* TabGroupResolver.swift */,
 				5E7AB00000000000000D2101 /* TabGroupResolverTests.swift */,
 				5EC0DE00000000000000A101 /* RealWorldScenariosTests.swift */,
@@ -1761,6 +1772,7 @@
 				D04BA258B56193958D60978A /* TileView.swift */,
 				5F7B6AFB2F3BAB98003E25E8 /* StatusIconsView.swift */,
 				D04BAA998119CAA8B70A2B67 /* TilesView.swift */,
+				A11520261215000000000004 /* WindowGroupControls.swift */,
 				5E6010B00000000000000001 /* TileGridLayout.swift */,
 				6F0130C00000000000000001 /* PanelGeometry.swift */,
 				5E6010B00000000000000101 /* TileGridLayoutTests.swift */,
@@ -2340,6 +2352,8 @@
 				5E7C0F70000000000000E003 /* ExceptionMatcher.swift in Sources */,
 				5E7C0F70000000000000E102 /* ExceptionMatcherTests.swift in Sources */,
 				5E0DE2A0000000000000D003 /* WindowOrderResolver.swift in Sources */,
+				A11520261215000000000003 /* WindowGroupCatalogue.swift in Sources */,
+				A11520261215000000000007 /* WindowGroupCatalogueTests.swift in Sources */,
 				5E0DE2A0000000000000D102 /* WindowOrderResolverTests.swift in Sources */,
 				5E7AB00000000000000D2003 /* TabGroupResolver.swift in Sources */,
 				5E7AB00000000000000D2102 /* TabGroupResolverTests.swift in Sources */,
@@ -2476,6 +2490,8 @@
 				5F5790DE7EC7000000000B02 /* PreferencesPersistenceCheck.swift in Sources */,
 				5E7C0F70000000000000E002 /* ExceptionMatcher.swift in Sources */,
 				5E0DE2A0000000000000D002 /* WindowOrderResolver.swift in Sources */,
+				A11520261215000000000002 /* WindowGroupCatalogue.swift in Sources */,
+				A11520261215000000000005 /* WindowGroupControls.swift in Sources */,
 				5E7AB00000000000000D2002 /* TabGroupResolver.swift in Sources */,
 				5EF0C000000000000000F102 /* FocusIntentPolicy.swift in Sources */,
 				5E2A571E000000000000A002 /* WindowState.swift in Sources */,

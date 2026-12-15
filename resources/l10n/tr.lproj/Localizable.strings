@@ -374,3 +374,12 @@
 "Not now" = "Şimdi değil";
 "Search, extra shortcuts and App Icons are a one-time purchase away." = "Arama, ek kısayollar ve Uygulama Simgeleri tek seferlik satın alımla kullanılabilir.";
 "You've used AltTab %@ times over the last %d months." = "Son %2$d ayda AltTab’ı %1$@ kez kullandınız.";
+
+"Ungrouped Windows" = "Grupsuz Pencereler";
+"Window Group · %@" = "Pencere Grubu · %@";
+"New Window Group…" = "Yeni Pencere Grubu…";
+"Rename Window Group…" = "Pencere Grubunu Yeniden Adlandır…";
+"Remove from Window Group" = "Pencere Grubundan Çıkar";
+"Move Window to New Group…" = "Pencereyi Yeni Gruba Taşı…";
+"Window Group Name" = "Pencere Grubu Adı";
+"Enter a unique window group name." = "Benzersiz bir pencere grubu adı girin.";

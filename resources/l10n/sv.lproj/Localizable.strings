@@ -374,3 +374,12 @@
 "Not now" = "Inte nu";
 "Search, extra shortcuts and App Icons are a one-time purchase away." = "Sökning, extra kortkommandon och appikoner är tillgängliga med ett engångsköp.";
 "You've used AltTab %@ times over the last %d months." = "Du har använt AltTab %1$@ gånger under de senaste %2$d månaderna.";
+
+"Ungrouped Windows" = "Ogrupperade fönster";
+"Window Group · %@" = "Fönstergrupp · %@";
+"New Window Group…" = "Ny fönstergrupp…";
+"Rename Window Group…" = "Byt namn på fönstergrupp…";
+"Remove from Window Group" = "Ta bort från fönstergrupp";
+"Move Window to New Group…" = "Flytta fönstret till en ny grupp…";
+"Window Group Name" = "Namn på fönstergrupp";
+"Enter a unique window group name." = "Ange ett unikt namn för fönstergruppen.";

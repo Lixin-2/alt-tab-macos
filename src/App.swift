@@ -73,9 +73,9 @@ class App: AppCenterApplication {
         App.shared.terminate(nil)
     }
 
-    static func hideUi(_ keepPreview: Bool = false) {
+    static func hideUi(_ keepPreview: Bool = false, afterDismissal: (() -> Void)? = nil) {
         guard beginHideUi(keepPreview) else { return }
-        endHideUi()
+        endHideUi(afterDismissal: afterDismissal)
     }
 
     /// The part of the dismissal the user can see, with the focus the user is waiting for, so both are out
@@ -104,14 +104,17 @@ class App: AppCenterApplication {
     }
 
     /// Reset session state now; AppKit cleanup waits until the panel has given the keyboard back.
-    private static func endHideUi(didSwitchWindow: Bool = false) {
+    private static func endHideUi(didSwitchWindow: Bool = false, afterDismissal: (() -> Void)? = nil) {
         MainThreadStall.step()
         UsageStats.resetSession()
         ContextMenuEvents.toggle(false)
         TrackpadEvents.reset()
         ProTransitionManager.shared.onSwitcherDismissed(didSwitchWindow: didSwitchWindow)
         OnboardingPopover.switcherWasDismissed()
-        TilesPanel.shared.whenOrderedOut(finishHideUi)
+        TilesPanel.shared.whenOrderedOut {
+            finishHideUi()
+            afterDismissal?()
+        }
     }
 
     private static func finishHideUi() {
@@ -394,6 +397,16 @@ class App: AppCenterApplication {
         if session.gridIsPresented { refreshUi(true, reconcileSelection: false) }
     }
 
+    static func refreshUiAfterWindowGroupChange() {
+        guard let session = SwitcherSession.current else { return }
+        session.clearHover()
+        session.representativeByPid.removeAll()
+        session.catalogueNeedsRefresh = false
+        guard Windows.updatesBeforeShowing() else { return hideUi() }
+        Windows.updateSelectedWindow()
+        if session.gridIsPresented { refreshUi(true, reconcileSelection: false) }
+    }
+
     private static func refreshUi(_ preserveScrollPosition: Bool = false, reconcileSelection: Bool = true) {
         MainThreadStall.step()
         guard let session = SwitcherSession.current else { return }
@@ -423,6 +436,7 @@ class App: AppCenterApplication {
         OnboardingPopover.switcherWasSummoned()
         let session = SwitcherSession.current ?? {
             let new = SwitcherSession()
+            new.windowGroupScope = WindowGroups.catalogue.scope
             // The window set as it stood at the press. Only something ABSENT from it can be a newcomer that
             // the default pick steps over — see `SwitcherSession.windowIdsAtSummon`.
             new.windowIdsAtSummon = Set(Windows.list.map { $0.id })

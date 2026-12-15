@@ -374,3 +374,12 @@
 "Not now" = "Ahora no";
 "Search, extra shortcuts and App Icons are a one-time purchase away." = "La búsqueda, los atajos adicionales y los iconos de apps están disponibles con un único pago.";
 "You've used AltTab %@ times over the last %d months." = "Has usado AltTab %1$@ veces en los últimos %2$d meses.";
+
+"Ungrouped Windows" = "Ventanas sin agrupar";
+"Window Group · %@" = "Grupo de ventanas · %@";
+"New Window Group…" = "Nuevo grupo de ventanas…";
+"Rename Window Group…" = "Renombrar grupo de ventanas…";
+"Remove from Window Group" = "Quitar del grupo de ventanas";
+"Move Window to New Group…" = "Mover ventana a un grupo nuevo…";
+"Window Group Name" = "Nombre del grupo de ventanas";
+"Enter a unique window group name." = "Introduce un nombre único para el grupo de ventanas.";

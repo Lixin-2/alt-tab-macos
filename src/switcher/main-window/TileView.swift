@@ -71,6 +71,11 @@ class TileView: FlippedView {
         App.focusSelectedWindow(window_)
     }
 
+    override func menu(for event: NSEvent) -> NSMenu? {
+        guard let window_, Windows.shouldDisplay(window_) else { return super.menu(for: event) }
+        return WindowGroupControls.shared.assignmentMenu(for: window_) ?? super.menu(for: event)
+    }
+
     private func updateLabelTooltipIfNeeded() {
         guard Preferences.effectiveAppearanceStyle(SwitcherSession.activeShortcutIndex) != .appIcons else { return }
         label.toolTip = fullTitleWidth >= label.frame.size.width ? fullTitle : nil

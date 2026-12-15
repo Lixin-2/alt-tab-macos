@@ -374,3 +374,12 @@
 "Not now" = "나중에";
 "Search, extra shortcuts and App Icons are a one-time purchase away." = "한 번 구매하면 검색, 추가 단축키 및 앱 아이콘을 사용할 수 있습니다.";
 "You've used AltTab %@ times over the last %d months." = "지난 %2$d개월 동안 AltTab을 %1$@번 사용했습니다.";
+
+"Ungrouped Windows" = "그룹 없는 윈도우";
+"Window Group · %@" = "윈도우 그룹 · %@";
+"New Window Group…" = "새 윈도우 그룹…";
+"Rename Window Group…" = "윈도우 그룹 이름 변경…";
+"Remove from Window Group" = "윈도우 그룹에서 제거";
+"Move Window to New Group…" = "윈도우를 새 그룹으로 이동…";
+"Window Group Name" = "윈도우 그룹 이름";
+"Enter a unique window group name." = "중복되지 않는 윈도우 그룹 이름을 입력하세요.";

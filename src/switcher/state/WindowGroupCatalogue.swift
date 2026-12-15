@@ -1,0 +1,68 @@
+import Foundation
+
+struct WindowGroupMember: Codable, Hashable {
+    let windowId: UInt32
+    let processId: Int32
+    let processLaunchTime: TimeInterval
+}
+
+struct WindowGroup: Codable, Equatable {
+    let id: UUID
+    var name: String
+}
+
+enum WindowGroupScope: Codable, Equatable {
+    case all
+    case ungrouped
+    case group(UUID)
+}
+
+struct WindowGroupCatalogue: Codable {
+    private(set) var groups = [WindowGroup]()
+    private(set) var scope: WindowGroupScope = .all
+    private var assignments = [WindowGroupMember: UUID]()
+
+    func group(of window: WindowGroupMember?) -> UUID? {
+        window.flatMap { assignments[$0] }
+    }
+
+    func allows(_ window: WindowGroupMember?, in scope: WindowGroupScope) -> Bool {
+        switch scope {
+            case .all: return true
+            case .ungrouped: return group(of: window) == nil
+            case .group(let id): return group(of: window) == id
+        }
+    }
+
+    mutating func select(_ newScope: WindowGroupScope) {
+        if case .group(let id) = newScope, !groups.contains(where: { $0.id == id }) { return }
+        scope = newScope
+    }
+
+    mutating func add(_ name: String) -> UUID? {
+        guard let name = availableName(name) else { return nil }
+        let id = UUID()
+        groups.append(WindowGroup(id: id, name: name))
+        return id
+    }
+
+    mutating func rename(_ id: UUID, to name: String) -> Bool {
+        guard let index = groups.firstIndex(where: { $0.id == id }),
+              let name = availableName(name, excluding: id) else { return false }
+        groups[index].name = name
+        return true
+    }
+
+    mutating func assign(_ window: WindowGroupMember, to group: UUID?) {
+        if let group, !groups.contains(where: { $0.id == group }) { return }
+        assignments[window] = group
+    }
+
+    private func availableName(_ name: String, excluding existing: UUID? = nil) -> String? {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty, name.rangeOfCharacter(from: .newlines) == nil,
+              !groups.contains(where: { $0.id != existing && $0.name.localizedCaseInsensitiveCompare(name) == .orderedSame })
+        else { return nil }
+        return name
+    }
+}

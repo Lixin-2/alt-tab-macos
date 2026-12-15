@@ -1108,3 +1108,12 @@
 
 /* No comment provided by engineer. */
 "Your settings reset every time AltTab restarts." = "Your settings reset every time AltTab restarts.";
+
+"Ungrouped Windows" = "Ungrouped Windows";
+"Window Group · %@" = "Window Group · %@";
+"New Window Group…" = "New Window Group…";
+"Rename Window Group…" = "Rename Window Group…";
+"Remove from Window Group" = "Remove from Window Group";
+"Move Window to New Group…" = "Move Window to New Group…";
+"Window Group Name" = "Window Group Name";
+"Enter a unique window group name." = "Enter a unique window group name.";

@@ -11,6 +11,7 @@ class Application: NSObject {
     /// fields by their original names without per-property boilerplate on this class.
     var state: ApplicationState
     var runningApplication: NSRunningApplication
+    let processLaunchTime: TimeInterval?
     var axUiElement: AXUIElement?
     var inactiveTabScans = InactiveTabScanQueue()
     var bundleURL: URL?
@@ -86,6 +87,7 @@ class Application: NSObject {
 
     init(_ runningApplication: NSRunningApplication, pid: pid_t) {
         self.runningApplication = runningApplication
+        processLaunchTime = runningApplication.launchDate?.timeIntervalSinceReferenceDate
         state = ApplicationState(
             pid: pid,
             bundleIdentifier: runningApplication.bundleIdentifier,

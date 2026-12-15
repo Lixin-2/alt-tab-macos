@@ -374,3 +374,12 @@
 "Not now" = "Niet nu";
 "Search, extra shortcuts and App Icons are a one-time purchase away." = "Zoeken, extra sneltoetsen en appiconen zijn beschikbaar met een eenmalige aankoop.";
 "You've used AltTab %@ times over the last %d months." = "Je hebt AltTab de afgelopen %2$d maanden %1$@ keer gebruikt.";
+
+"Ungrouped Windows" = "Vensters zonder groep";
+"Window Group · %@" = "Venstergroep · %@";
+"New Window Group…" = "Nieuwe venstergroep…";
+"Rename Window Group…" = "Naam van venstergroep wijzigen…";
+"Remove from Window Group" = "Uit venstergroep verwijderen";
+"Move Window to New Group…" = "Venster naar nieuwe groep verplaatsen…";
+"Window Group Name" = "Naam van venstergroep";
+"Enter a unique window group name." = "Voer een unieke naam in voor de venstergroep.";

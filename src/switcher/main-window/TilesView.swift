@@ -28,6 +28,7 @@ class TilesView {
 
     static func initialize() {
         guard !initialized else { return }
+        _ = WindowGroups.catalogue
         configureSearchField()
         configureNoWindowLabel()
         updateBackgroundView()
@@ -521,7 +522,7 @@ class TilesView {
 
     private static func resolveAutoSize(_ widthMax: CGFloat, _ sources: [TileGridLayout.Source]) {
         let searchReservedHeight: CGFloat = searchMode == .off ? 0 : searchBarHeight() + 10
-        let heightMax = max(0, TilesPanel.maxThumbnailsHeight() - searchReservedHeight)
+        let heightMax = max(0, TilesPanel.maxThumbnailsHeight() - searchReservedHeight - windowGroupReservedHeight)
         _ = TileGridLayout.firstSizeThatFits([AppearanceSizePreference.large, .medium, .small], heightMax: heightMax) { size in
             Appearance.applySize(size)
             updateTextMetrics()
@@ -585,6 +586,8 @@ class TilesView {
         return true
     }
 
+    private static let windowGroupReservedHeight = WindowGroupControls.height + WindowGroupControls.spacing
+
     private static func layoutParentViews(_ plan: TileGridLayout.Plan, _ labelHeight: CGFloat) {
         let maxX = plan.layout.maxX
         let maxY = plan.layout.maxY
@@ -592,14 +595,14 @@ class TilesView {
         let searchBarHeight = searchBarHeight()
         let searchBottomPadding = CGFloat(10)
         let searchReservedHeight = searchMode == .off ? 0 : searchBarHeight + searchBottomPadding
-        let heightMax = max(0, TilesPanel.maxThumbnailsHeight() - searchReservedHeight)
-        let minSearchWidth = min(widthMax, 320)
+        let heightMax = max(0, TilesPanel.maxThumbnailsHeight() - searchReservedHeight - windowGroupReservedHeight)
         TilesView.thumbnailsWidth = plan.viewportWidth
         TilesView.thumbnailsHeight = min(maxY, heightMax)
         let appIconsBottomViewportPadding = appIconsBottomViewportPadding(maxY, heightMax, labelHeight)
-        let frameWidth = TilesView.thumbnailsWidth + Appearance.windowPadding * 2
-        var frameHeight = TilesView.thumbnailsHeight + Appearance.windowPadding * 2 + searchReservedHeight
-        let originX = Appearance.windowPadding
+        let controlWidth = max(TilesView.thumbnailsWidth, min(widthMax, WindowGroupControls.minimumWidth))
+        let frameWidth = controlWidth + Appearance.windowPadding * 2
+        var frameHeight = TilesView.thumbnailsHeight + Appearance.windowPadding * 2 + searchReservedHeight + windowGroupReservedHeight
+        let originX = (frameWidth - TilesView.thumbnailsWidth) / 2
         var originY = Appearance.windowPadding
         if Preferences.effectiveAppearanceStyle(SwitcherSession.activeShortcutIndex) == .appIcons {
             // If there is title under the icon on the last line, the height of the title needs to be subtracted.
@@ -615,14 +618,24 @@ class TilesView {
         scrollView.frame.size = NSSize(width: TilesView.thumbnailsWidth, height: scrollHeight)
         scrollView.frame.origin = CGPoint(x: originX, y: originY + appIconsBottomViewportPadding * 2)
         scrollView.contentView.frame.size = scrollView.frame.size
+        let groupControls = WindowGroupControls.shared
+        groupControls.prepare()
+        let picker = groupControls.view
+        if picker.superview !== host { host.addSubview(picker) }
+        let pickerWidth = min(controlWidth, 260)
+        let pickerX = App.shared.userInterfaceLayoutDirection == .leftToRight
+            ? Appearance.windowPadding : frameWidth - Appearance.windowPadding - pickerWidth
+        picker.frame = CGRect(x: pickerX, y: frameHeight - Appearance.windowPadding - WindowGroupControls.height,
+                              width: pickerWidth, height: WindowGroupControls.height)
         if searchMode != .off {
             if searchField.superview !== host {
                 host.addSubview(searchField)
             }
-            let searchWidth = minSearchWidth
+            let searchWidth = min(controlWidth, 320)
             searchField.frame.size = NSSize(width: searchWidth, height: searchBarHeight)
-            let searchX = originX + (TilesView.thumbnailsWidth - searchWidth) * 0.5
-            searchField.frame.origin = CGPoint(x: searchX, y: frameHeight - Appearance.windowPadding - searchBarHeight)
+            let searchX = (frameWidth - searchWidth) * 0.5
+            searchField.frame.origin = CGPoint(x: searchX,
+                y: frameHeight - Appearance.windowPadding - searchBarHeight - windowGroupReservedHeight)
             searchField.layoutSubtreeIfNeeded()
         } else if searchField.superview != nil {
             searchField.removeFromSuperview()

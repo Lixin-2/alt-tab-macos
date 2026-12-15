@@ -374,3 +374,12 @@
 "Not now" = "Để sau";
 "Search, extra shortcuts and App Icons are a one-time purchase away." = "Tìm kiếm, phím tắt bổ sung và Biểu tượng ứng dụng có sẵn chỉ với một lần mua.";
 "You've used AltTab %@ times over the last %d months." = "Bạn đã dùng AltTab %1$@ lần trong %2$d tháng qua.";
+
+"Ungrouped Windows" = "Cửa sổ chưa phân nhóm";
+"Window Group · %@" = "Nhóm cửa sổ · %@";
+"New Window Group…" = "Nhóm cửa sổ mới…";
+"Rename Window Group…" = "Đổi tên nhóm cửa sổ…";
+"Remove from Window Group" = "Xóa khỏi nhóm cửa sổ";
+"Move Window to New Group…" = "Chuyển cửa sổ sang nhóm mới…";
+"Window Group Name" = "Tên nhóm cửa sổ";
+"Enter a unique window group name." = "Nhập tên nhóm cửa sổ không trùng lặp.";
