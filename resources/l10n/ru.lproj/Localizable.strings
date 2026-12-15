@@ -291,3 +291,7 @@
 "Delete window group “%@”?" = "Удалить группу окон «%@»?";
 "Its windows will move to Ungrouped Windows." = "Её окна будут перемещены в «Окна без группы».";
 "Delete" = "Удалить";
+
+"Group Mode" = "Режим групп";
+"Normal Mode" = "Обычный режим";
+"Window Switcher Mode" = "Режим переключателя окон";

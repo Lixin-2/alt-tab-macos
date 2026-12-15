@@ -291,3 +291,7 @@
 "Delete window group “%@”?" = "Supprimer le groupe de fenêtres « %@ » ?";
 "Its windows will move to Ungrouped Windows." = "Ses fenêtres seront déplacées vers « Fenêtres non groupées ».";
 "Delete" = "Supprimer";
+
+"Group Mode" = "Mode groupé";
+"Normal Mode" = "Mode normal";
+"Window Switcher Mode" = "Mode du sélecteur de fenêtres";

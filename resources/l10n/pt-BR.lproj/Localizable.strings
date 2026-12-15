@@ -291,3 +291,7 @@
 "Delete window group “%@”?" = "Excluir o grupo de janelas “%@”?";
 "Its windows will move to Ungrouped Windows." = "Suas janelas serão movidas para “Janelas sem grupo”.";
 "Delete" = "Excluir";
+
+"Group Mode" = "Modo de grupos";
+"Normal Mode" = "Modo normal";
+"Window Switcher Mode" = "Modo do seletor de janelas";

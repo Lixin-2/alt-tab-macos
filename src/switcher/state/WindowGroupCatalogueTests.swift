@@ -4,6 +4,20 @@ final class WindowGroupCatalogueTests: XCTestCase {
     private let editor = WindowGroupMember(windowId: 10, processId: 42, processLaunchTime: 100)
     private let otherEditor = WindowGroupMember(windowId: 11, processId: 42, processLaunchTime: 100)
 
+    func testShortcutOrderMatchesThePickerAndWrapsAtBothEnds() throws {
+        var catalogue = WindowGroupCatalogue()
+        XCTAssertEqual(catalogue.scope(after: .previous), .ungrouped)
+        let first = try XCTUnwrap(catalogue.add("Projects"))
+        let last = try XCTUnwrap(catalogue.add("Communication"))
+        XCTAssertEqual(catalogue.scope(after: .previous), .group(last))
+        for scope in [WindowGroupScope.ungrouped, .group(first), .group(last), .all] {
+            XCTAssertEqual(catalogue.scope(after: .next), scope)
+            catalogue.select(scope)
+        }
+        catalogue.select(.group(last))
+        XCTAssertEqual(catalogue.scope(after: .previous), .group(first))
+    }
+
     func testScopesSeparateWindowsInTheSameApplication() throws {
         var catalogue = WindowGroupCatalogue()
         let development = try XCTUnwrap(catalogue.add("Development"))

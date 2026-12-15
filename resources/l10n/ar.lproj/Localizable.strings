@@ -291,3 +291,7 @@
 "Delete window group “%@”?" = "هل تريد حذف مجموعة النوافذ «%@»؟";
 "Its windows will move to Ungrouped Windows." = "ستُنقل نوافذها إلى النوافذ غير المجمّعة.";
 "Delete" = "حذف";
+
+"Group Mode" = "وضع المجموعات";
+"Normal Mode" = "الوضع العادي";
+"Window Switcher Mode" = "وضع مبدّل النوافذ";

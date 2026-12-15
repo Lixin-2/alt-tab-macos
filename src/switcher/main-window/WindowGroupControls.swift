@@ -6,6 +6,16 @@ enum WindowGroups {
     private(set) static var catalogue = UserDefaults.standard.data(forKey: key)
         .flatMap { try? JSONDecoder().decode(WindowGroupCatalogue.self, from: $0) } ?? WindowGroupCatalogue()
 
+    static var activeScope: WindowGroupScope? {
+        Preferences.windowSwitcherMode == .grouped ? catalogue.scope : nil
+    }
+
+    static func applyMode() {
+        guard let session = SwitcherSession.current else { return }
+        session.windowGroupScope = activeScope
+        App.refreshUiAfterWindowGroupChange()
+    }
+
     static func member(_ window: Window) -> WindowGroupMember? {
         guard let id = window.cgWindowId, !window.isWindowlessApp,
               let launched = window.application.processLaunchTime else { return nil }
@@ -17,7 +27,10 @@ enum WindowGroups {
     }
 
     static func select(_ scope: WindowGroupScope) {
+        guard let session = SwitcherSession.current, let current = session.windowGroupScope, current != scope else { return }
         catalogue.select(scope)
+        session.windowGroupScope = catalogue.scope
+        App.refreshUiAfterWindowGroupChange()
         save()
     }
 
@@ -37,7 +50,7 @@ enum WindowGroups {
         guard catalogue.remove(id) else { return }
         saveCatalogueChange()
         if let session = SwitcherSession.current, session.windowGroupScope == .group(id) {
-            session.windowGroupScope = .all
+            session.windowGroupScope = WindowGroupScope.all
             App.refreshUiAfterWindowGroupChange()
         }
     }
@@ -80,13 +93,7 @@ final class WindowGroupControls: NSObject {
 
     func prepare() {
         let scope = SwitcherSession.current?.windowGroupScope ?? .all
-        let title: String
-        switch scope {
-            case .all: title = all
-            case .ungrouped: title = ungrouped
-            case .group(let id): title = WindowGroups.catalogue.groups.first { $0.id == id }?.name ?? all
-        }
-        let label = String(format: NSLocalizedString("Window Group · %@", comment: ""), title)
+        let label = String(format: NSLocalizedString("Window Group · %@", comment: ""), scopeTitle(scope))
         if picker.title != label {
             picker.title = label
             picker.setAccessibilityLabel(label)
@@ -95,24 +102,24 @@ final class WindowGroupControls: NSObject {
     }
 
     @objc private func showGroups(_ sender: NSButton) {
-        guard let session = SwitcherSession.current else { return }
+        guard let session = SwitcherSession.current, let scope = session.windowGroupScope else { return }
         session.forceDoNothingOnRelease = true
         let menu = NSMenu()
-        add(all, #selector(selectGroup(_:)), .all, to: menu)
-        add(ungrouped, #selector(selectGroup(_:)), .ungrouped, to: menu)
-        for group in WindowGroups.catalogue.groups {
-            add(group.name, #selector(selectGroup(_:)), .group(group.id), to: menu)
+        for option in WindowGroups.catalogue.scopes {
+            let item = addAction(scopeTitle(option), #selector(selectGroup(_:)), option, to: menu)
+            item.state = scope == option ? .on : .off
         }
         menu.addItem(.separator())
         addAction(NSLocalizedString("New Window Group…", comment: ""), #selector(createGroup(_:)), nil, to: menu)
-        if case .group(let id) = session.windowGroupScope {
+        if case .group(let id) = scope {
             addAction(NSLocalizedString("Rename Window Group…", comment: ""), #selector(renameGroup(_:)), id, to: menu)
         }
         menu.popUp(positioning: nil, at: NSPoint(x: 0, y: sender.bounds.minY), in: sender)
     }
 
     func assignmentMenu(for window: Window) -> NSMenu? {
-        guard let member = WindowGroups.member(window), let session = SwitcherSession.current else { return nil }
+        guard let session = SwitcherSession.current, session.windowGroupScope != nil,
+              let member = WindowGroups.member(window) else { return nil }
         session.forceDoNothingOnRelease = true
         let menu = NSMenu()
         let assigned = WindowGroups.catalogue.group(of: member)
@@ -131,11 +138,8 @@ final class WindowGroupControls: NSObject {
     }
 
     @objc private func selectGroup(_ item: NSMenuItem) {
-        guard let scope = item.representedObject as? WindowGroupScope, let session = SwitcherSession.current,
-              session.windowGroupScope != scope else { return }
+        guard let scope = item.representedObject as? WindowGroupScope else { return }
         WindowGroups.select(scope)
-        session.windowGroupScope = WindowGroups.catalogue.scope
-        App.refreshUiAfterWindowGroupChange()
     }
 
     @objc private func moveWindow(_ item: NSMenuItem) {
@@ -162,9 +166,12 @@ final class WindowGroupControls: NSObject {
         })
     }
 
-    private func add(_ title: String, _ action: Selector, _ scope: WindowGroupScope, to menu: NSMenu) {
-        let item = addAction(title, action, scope, to: menu)
-        item.state = SwitcherSession.current?.windowGroupScope == scope ? .on : .off
+    private func scopeTitle(_ scope: WindowGroupScope) -> String {
+        switch scope {
+            case .all: return all
+            case .ungrouped: return ungrouped
+            case .group(let id): return WindowGroups.catalogue.groups.first { $0.id == id }?.name ?? all
+        }
     }
 
     @discardableResult

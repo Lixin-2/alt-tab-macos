@@ -116,6 +116,18 @@ enum LanguagePreference: CaseIterable, MacroPreference {
     }
 }
 
+enum WindowSwitcherModePreference: CaseIterable, MacroPreference {
+    case normal
+    case grouped
+
+    var localizedString: LocalizedString {
+        switch self {
+            case .normal: return NSLocalizedString("Normal Mode", comment: "")
+            case .grouped: return NSLocalizedString("Group Mode", comment: "")
+        }
+    }
+}
+
 enum ShortcutStylePreference: CaseIterable, SfSymbolMacroPreference {
     case focusOnRelease
     case doNothingOnRelease

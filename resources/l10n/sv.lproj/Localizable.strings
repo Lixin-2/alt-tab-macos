@@ -291,3 +291,7 @@
 "Delete window group “%@”?" = "Vill du radera fönstergruppen ”%@”?";
 "Its windows will move to Ungrouped Windows." = "Dess fönster flyttas till ”Ogrupperade fönster”.";
 "Delete" = "Radera";
+
+"Group Mode" = "Gruppläge";
+"Normal Mode" = "Normalläge";
+"Window Switcher Mode" = "Fönsterväxlarens läge";

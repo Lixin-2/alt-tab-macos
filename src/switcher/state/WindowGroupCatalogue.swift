@@ -17,10 +17,24 @@ enum WindowGroupScope: Codable, Equatable {
     case group(UUID)
 }
 
+enum WindowGroupStep {
+    case previous
+    case next
+}
+
 struct WindowGroupCatalogue: Codable {
     private(set) var groups = [WindowGroup]()
     private(set) var scope: WindowGroupScope = .all
     private var assignments = [WindowGroupMember: UUID]()
+
+    var scopes: [WindowGroupScope] { [.all, .ungrouped] + groups.map { .group($0.id) } }
+
+    func scope(after step: WindowGroupStep) -> WindowGroupScope {
+        let scopes = scopes
+        let index = scopes.firstIndex(of: scope) ?? 0
+        let offset = step == .next ? 1 : -1
+        return scopes[(index + offset + scopes.count) % scopes.count]
+    }
 
     func group(of window: WindowGroupMember?) -> UUID? {
         window.flatMap { assignments[$0] }

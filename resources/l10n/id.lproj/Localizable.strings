@@ -291,3 +291,7 @@
 "Delete window group “%@”?" = "Hapus grup jendela “%@”?";
 "Its windows will move to Ungrouped Windows." = "Jendelanya akan dipindahkan ke Jendela Tanpa Grup.";
 "Delete" = "Hapus";
+
+"Group Mode" = "Mode grup";
+"Normal Mode" = "Mode normal";
+"Window Switcher Mode" = "Mode pengalih jendela";

@@ -291,3 +291,7 @@
 "Delete window group “%@”?" = "Venstergroep ‘%@’ verwijderen?";
 "Its windows will move to Ungrouped Windows." = "De vensters worden verplaatst naar ‘Ongegroepeerde vensters’.";
 "Delete" = "Verwijderen";
+
+"Group Mode" = "Groepsmodus";
+"Normal Mode" = "Normale modus";
+"Window Switcher Mode" = "Modus van de vensterkiezer";

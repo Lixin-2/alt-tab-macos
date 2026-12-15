@@ -291,3 +291,7 @@
 "Delete window group “%@”?" = "Xóa nhóm cửa sổ “%@”?";
 "Its windows will move to Ungrouped Windows." = "Các cửa sổ trong nhóm sẽ chuyển sang Cửa sổ chưa phân nhóm.";
 "Delete" = "Xóa";
+
+"Group Mode" = "Chế độ nhóm";
+"Normal Mode" = "Chế độ thông thường";
+"Window Switcher Mode" = "Chế độ chuyển cửa sổ";

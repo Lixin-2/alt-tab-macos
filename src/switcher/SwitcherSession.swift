@@ -20,7 +20,7 @@ final class SwitcherSession {
     var shortcutIndex: Int = 0 {
         didSet { if oldValue != shortcutIndex && Self.current === self { ModifierReleaseLog.trackWindowCommands(in: self) } }
     }
-    var windowGroupScope: WindowGroupScope = .all
+    var windowGroupScope: WindowGroupScope?
     let searchDiscovery = SearchDiscoveryPolicy.Opportunity()
     var isFirstSummon: Bool = true
     var forceDoNothingOnRelease: Bool = false {

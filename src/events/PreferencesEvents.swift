@@ -72,6 +72,7 @@ class PreferencesEvents {
         SearchDiscoveryHint.shared.cancel()
         ControlsTab.preferenceChanged(key)
         switch key {
+        case "windowSwitcherMode": WindowGroups.applyMode()
         case "menubarIcon", "menubarIconShown": applyMenubarPreferencesIfReady()
         case "nextWindowGesture": TrackpadEvents.toggle(Preferences.nextWindowGesture != .disabled)
         case "startAtLogin": LoginItem.applyCurrentPreference()

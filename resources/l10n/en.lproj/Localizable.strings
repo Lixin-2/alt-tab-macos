@@ -291,3 +291,7 @@
 "Delete window group “%@”?" = "Delete window group “%@”?";
 "Its windows will move to Ungrouped Windows." = "Its windows will move to Ungrouped Windows.";
 "Delete" = "Delete";
+
+"Group Mode" = "Group Mode";
+"Normal Mode" = "Normal Mode";
+"Window Switcher Mode" = "Window Switcher Mode";

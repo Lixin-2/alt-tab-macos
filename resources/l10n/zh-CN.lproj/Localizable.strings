@@ -291,3 +291,7 @@
 "Delete window group “%@”?" = "要删除窗口分组“%@”吗？";
 "Its windows will move to Ungrouped Windows." = "该组内的窗口将移至「未分组」。";
 "Delete" = "删除";
+
+"Group Mode" = "分组模式";
+"Normal Mode" = "普通模式";
+"Window Switcher Mode" = "窗口切换模式";

@@ -291,3 +291,7 @@
 "Delete window group “%@”?" = "למחוק את קבוצת החלונות ״%@״?";
 "Its windows will move to Ungrouped Windows." = "החלונות שלה יועברו לחלונות ללא קבוצה.";
 "Delete" = "מחיקה";
+
+"Group Mode" = "מצב קבוצות";
+"Normal Mode" = "מצב רגיל";
+"Window Switcher Mode" = "מצב מחליף החלונות";

@@ -291,3 +291,7 @@
 "Delete window group “%@”?" = "윈도우 그룹 ‘%@’을(를) 삭제하시겠습니까?";
 "Its windows will move to Ungrouped Windows." = "이 그룹의 윈도우는 그룹 없는 윈도우로 이동합니다.";
 "Delete" = "삭제";
+
+"Group Mode" = "그룹 모드";
+"Normal Mode" = "일반 모드";
+"Window Switcher Mode" = "윈도우 전환 모드";

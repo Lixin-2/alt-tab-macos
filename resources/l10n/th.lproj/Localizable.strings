@@ -291,3 +291,7 @@
 "Delete window group “%@”?" = "ลบกลุ่มหน้าต่าง “%@” หรือไม่";
 "Its windows will move to Ungrouped Windows." = "หน้าต่างในกลุ่มนี้จะย้ายไปยังหน้าต่างที่ไม่ได้จัดกลุ่ม";
 "Delete" = "ลบ";
+
+"Group Mode" = "โหมดกลุ่ม";
+"Normal Mode" = "โหมดปกติ";
+"Window Switcher Mode" = "โหมดสลับหน้าต่าง";

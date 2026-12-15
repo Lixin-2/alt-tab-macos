@@ -291,3 +291,7 @@
 "Delete window group “%@”?" = "ウインドウグループ「%@」を削除しますか？";
 "Its windows will move to Ungrouped Windows." = "グループ内のウインドウは「グループなし」に移動します。";
 "Delete" = "削除";
+
+"Group Mode" = "グループモード";
+"Normal Mode" = "通常モード";
+"Window Switcher Mode" = "ウインドウ切り替えモード";

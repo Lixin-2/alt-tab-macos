@@ -8,8 +8,18 @@ final class WindowGroupsTab: NSView, NSTableViewDataSource, NSTableViewDelegate 
     private var groups = [WindowGroup]()
 
     static func initTab() -> NSView {
-        let section = TableGroupView(width: SettingsWindow.contentWidth)
-        section.addRow(secondaryViews: [WindowGroupsTab(frame: .zero)], secondaryViewsAlignment: .centerX)
+        let width = SettingsWindow.contentWidth
+        let mode = TableGroupView(width: width)
+        let title = NSLocalizedString("Window Switcher Mode", comment: "")
+        let control = LabelAndControl.makeSegmentedControl("windowSwitcherMode", WindowSwitcherModePreference.allCases)
+        control.setAccessibilityLabel(title)
+        mode.addRow(leftText: title, rightViews: control)
+        let groups = TableGroupView(width: width)
+        groups.addRow(secondaryViews: [WindowGroupsTab(frame: .zero)], secondaryViewsAlignment: .centerX)
+        let section = NSStackView(views: [mode, groups])
+        section.orientation = .vertical
+        section.alignment = .leading
+        section.spacing = TableGroupView.spacing
         return section
     }
 

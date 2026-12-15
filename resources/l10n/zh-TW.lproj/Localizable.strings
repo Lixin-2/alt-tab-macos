@@ -291,3 +291,7 @@
 "Delete window group “%@”?" = "要刪除視窗群組「%@」嗎？";
 "Its windows will move to Ungrouped Windows." = "此群組中的視窗將移至「未分組」。";
 "Delete" = "刪除";
+
+"Group Mode" = "群組模式";
+"Normal Mode" = "一般模式";
+"Window Switcher Mode" = "視窗切換模式";

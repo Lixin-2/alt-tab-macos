@@ -82,7 +82,7 @@ enum ShortcutActions {
             return
         }
         if id.hasPrefix("nextWindowShortcut") {
-            App.showUiOrCycleSelection(Preferences.nameToIndex(id), false, pressedAt)
+            App.showUiOrCycleSelection(Preferences.nameToIndex(id), false, pressedAt, fromKeyboard: true)
         }
     }
 }

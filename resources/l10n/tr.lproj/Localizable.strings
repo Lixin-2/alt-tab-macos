@@ -291,3 +291,7 @@
 "Delete window group “%@”?" = "“%@” pencere grubu silinsin mi?";
 "Its windows will move to Ungrouped Windows." = "Gruptaki pencereler Gruplanmamış Pencereler’e taşınacak.";
 "Delete" = "Sil";
+
+"Group Mode" = "Grup modu";
+"Normal Mode" = "Normal mod";
+"Window Switcher Mode" = "Pencere değiştirici modu";

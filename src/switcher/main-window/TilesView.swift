@@ -586,7 +586,9 @@ class TilesView {
         return true
     }
 
-    private static let windowGroupReservedHeight = WindowGroupControls.height + WindowGroupControls.spacing
+    private static var windowGroupReservedHeight: CGFloat {
+        SwitcherSession.current?.windowGroupScope == nil ? 0 : WindowGroupControls.height + WindowGroupControls.spacing
+    }
 
     private static func layoutParentViews(_ plan: TileGridLayout.Plan, _ labelHeight: CGFloat) {
         let maxX = plan.layout.maxX
@@ -595,11 +597,14 @@ class TilesView {
         let searchBarHeight = searchBarHeight()
         let searchBottomPadding = CGFloat(10)
         let searchReservedHeight = searchMode == .off ? 0 : searchBarHeight + searchBottomPadding
+        let windowGroupReservedHeight = windowGroupReservedHeight
+        let showsGroupPicker = windowGroupReservedHeight > 0
         let heightMax = max(0, TilesPanel.maxThumbnailsHeight() - searchReservedHeight - windowGroupReservedHeight)
         TilesView.thumbnailsWidth = plan.viewportWidth
         TilesView.thumbnailsHeight = min(maxY, heightMax)
         let appIconsBottomViewportPadding = appIconsBottomViewportPadding(maxY, heightMax, labelHeight)
-        let controlWidth = max(TilesView.thumbnailsWidth, min(widthMax, WindowGroupControls.minimumWidth))
+        let minimumControlWidth = showsGroupPicker ? min(widthMax, WindowGroupControls.minimumWidth) : 0
+        let controlWidth = max(TilesView.thumbnailsWidth, minimumControlWidth)
         let frameWidth = controlWidth + Appearance.windowPadding * 2
         var frameHeight = TilesView.thumbnailsHeight + Appearance.windowPadding * 2 + searchReservedHeight + windowGroupReservedHeight
         let originX = (frameWidth - TilesView.thumbnailsWidth) / 2
@@ -618,20 +623,12 @@ class TilesView {
         scrollView.frame.size = NSSize(width: TilesView.thumbnailsWidth, height: scrollHeight)
         scrollView.frame.origin = CGPoint(x: originX, y: originY + appIconsBottomViewportPadding * 2)
         scrollView.contentView.frame.size = scrollView.frame.size
-        let groupControls = WindowGroupControls.shared
-        groupControls.prepare()
-        let picker = groupControls.view
-        if picker.superview !== host { host.addSubview(picker) }
-        let pickerWidth = min(controlWidth, 260)
-        let pickerX = App.shared.userInterfaceLayoutDirection == .leftToRight
-            ? Appearance.windowPadding : frameWidth - Appearance.windowPadding - pickerWidth
-        picker.frame = CGRect(x: pickerX, y: frameHeight - Appearance.windowPadding - WindowGroupControls.height,
-                              width: pickerWidth, height: WindowGroupControls.height)
+        layoutGroupPicker(in: host, availableWidth: controlWidth, visible: showsGroupPicker)
         if searchMode != .off {
             if searchField.superview !== host {
                 host.addSubview(searchField)
             }
-            let searchWidth = min(controlWidth, 320)
+            let searchWidth = min(showsGroupPicker ? controlWidth : widthMax, 320)
             searchField.frame.size = NSSize(width: searchWidth, height: searchBarHeight)
             let searchX = (frameWidth - searchWidth) * 0.5
             searchField.frame.origin = CGPoint(x: searchX,
@@ -652,6 +649,19 @@ class TilesView {
             let labelY = scrollView.frame.origin.y + (scrollView.frame.height - noWindowLabel.frame.height) * 0.5
             noWindowLabel.frame.origin = CGPoint(x: labelX, y: labelY)
         }
+    }
+
+    private static func layoutGroupPicker(in host: NSView, availableWidth: CGFloat, visible: Bool) {
+        let groupControls = WindowGroupControls.shared
+        let picker = groupControls.view
+        guard visible else { picker.removeFromSuperview(); return }
+        groupControls.prepare()
+        if picker.superview !== host { host.addSubview(picker) }
+        let width = min(availableWidth, 260)
+        let padding = Appearance.windowPadding
+        let x = App.shared.userInterfaceLayoutDirection == .leftToRight ? padding : host.frame.width - padding - width
+        picker.frame = CGRect(x: x, y: host.frame.height - padding - WindowGroupControls.height,
+                              width: width, height: WindowGroupControls.height)
     }
 
     private static var cachedSearchBarHeight: CGFloat?

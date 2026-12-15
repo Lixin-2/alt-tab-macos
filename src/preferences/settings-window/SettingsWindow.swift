@@ -502,7 +502,8 @@ class SettingsWindow: NSWindow {
         sectionsStack.addArrangedSubview(container)
         container.widthAnchor.constraint(equalTo: sectionsStack.widthAnchor).isActive = true
         if definition.id == "windowGroups" {
-            spacerHeightConstraint.priority = .defaultHigh
+            // Fill the viewport below the controls so the last section can scroll to the top.
+            spacerHeightConstraint.priority = NSLayoutConstraint.Priority(100)
             container.heightAnchor.constraint(greaterThanOrEqualTo: rightScrollView.contentView.heightAnchor,
                                               constant: -Self.contentBottomPadding).isActive = true
         }

@@ -275,8 +275,19 @@ class App: AppCenterApplication {
     }
 
     static func previousWindowShortcutWithRepeatingKey() {
-        cycleSelection(.trailing)
+        cycleSwitcherFromKeyboard(.previous)
         KeyRepeatTimer.startRepeatingKeyPreviousWindow()
+    }
+
+    private static func cycleSwitcherFromKeyboard(_ step: WindowGroupStep) {
+        guard let session = SwitcherSession.current, session.windowGroupScope != nil else {
+            cycleSelection(step == .next ? .leading : .trailing)
+            return
+        }
+        guard session.gridIsPresented else { return }
+        session.searchDiscovery.lastNavigationAt = ProcessInfo.processInfo.systemUptime
+        WindowGroups.select(WindowGroups.catalogue.scope(after: step))
+        CursorEvents.resetDeadzone()
     }
 
     static func focusSelectedWindow(_ selectedWindow: Window?) {
@@ -370,14 +381,14 @@ class App: AppCenterApplication {
         if intent.refreshPreview { WindowThumbnails.fetchPreviewFrames() }
     }
 
-    static func showUiOrCycleSelection(_ shortcutIndex: Int, _ forceDoNothingOnRelease_: Bool, _ pressedAt: DispatchTime? = nil) {
+    static func showUiOrCycleSelection(_ shortcutIndex: Int, _ forceDoNothingOnRelease_: Bool, _ pressedAt: DispatchTime? = nil, fromKeyboard: Bool = false) {
         guard !StartupRecovery.isRecovering else { return }
         MainThreadStall.step()
         if !SwitcherSession.isActive { DismissalInput.cancel() }
         OnboardingPopover.switcherWasSummoned()
         let session = SwitcherSession.current ?? {
             let new = SwitcherSession()
-            new.windowGroupScope = WindowGroups.catalogue.scope
+            new.windowGroupScope = WindowGroups.activeScope
             // The window set as it stood at the press. Only something ABSENT from it can be a newcomer that
             // the default pick steps over — see `SwitcherSession.windowIdsAtSummon`.
             new.windowIdsAtSummon = Set(Windows.list.map { $0.id })
@@ -437,7 +448,8 @@ class App: AppCenterApplication {
                 if deadline > now, !awaitingLaunchInventory { TilesView.prepareGridDuringDelay(session) }
             }
         } else {
-            cycleSelection(.leading)
+            if fromKeyboard { cycleSwitcherFromKeyboard(.next) }
+            else { cycleSelection(.leading) }
             KeyRepeatTimer.startRepeatingKeyNextWindow()
         }
     }
