@@ -100,8 +100,7 @@ final class OnActionExtensionTests: XCTestCase {
             "regression: the wrapper must be able to call through to the previously-set closure")
     }
 
-    /// When the wrap returns early (the Pro-click branch), the original closure must NOT fire —
-    /// otherwise `controlWasChanged` would still write the Pro value to `Preferences`.
+    /// The original closure must not run when its wrapper returns early.
     func testWrapPatternSkipsPreviousClosureOnEarlyReturn() {
         let control = NSControl()
         var originalCalls = 0

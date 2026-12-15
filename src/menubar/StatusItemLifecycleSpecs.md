@@ -9,7 +9,7 @@ setting `isVisible = false` retains the status-item window; this was reported to
 Showing the icon creates an item only when needed. Configure its target, left/right mouse-down
 actions, preferred image and badge before observing command-drag removal. Apply the image during
 creation to avoid AppKit layout recursion. Updating an existing item reuses it. Recreating one
-uses the current icon and license badge state; it retains the same menu and permission callout.
+uses the current icon; it retains the same menu and permission callout.
 
 A command-drag visibility change queues removal on the next main-queue turn, outside AppKit's
 KVO callback, then persists the hidden preference and updates Settings controls. A newer preference
@@ -17,7 +17,7 @@ change or a replaced item cancels obsolete removal work. Programmatic removal in
 observer first and must not be interpreted as a command-drag preference change.
 
 Menu initialization is independent of status-item existence: Settings and preference callbacks
-remain available while hidden. Onboarding and Pro popovers pass a missing item through to
+remain available while hidden. Onboarding passes a missing item through to
 `AnchoredPopover`'s unanchored fallback. Opening the status menu while hidden does nothing.
 
 `StatusItemLifecycleTests` exercises the production lifecycle with injected native effects:

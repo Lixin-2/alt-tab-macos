@@ -33,6 +33,23 @@ final class WindowGroupCatalogueTests: XCTestCase {
         XCTAssertEqual(catalogue.scope, .group(development))
     }
 
+    func testDeletingSelectedGroupUngroupsItsWindowsAndPersistsTheResetScope() throws {
+        var catalogue = WindowGroupCatalogue()
+        let projects = try XCTUnwrap(catalogue.add("Projects"))
+        let communication = try XCTUnwrap(catalogue.add("Communication"))
+        catalogue.assign(editor, to: projects)
+        catalogue.assign(otherEditor, to: communication)
+        catalogue.select(.group(projects))
+        XCTAssertTrue(catalogue.remove(projects))
+        XCTAssertFalse(catalogue.remove(projects))
+        let stored = try JSONEncoder().encode(catalogue)
+        let restored = try JSONDecoder().decode(WindowGroupCatalogue.self, from: stored)
+        XCTAssertEqual(restored.groups.map(\.id), [communication])
+        XCTAssertEqual(restored.scope, .all)
+        XCTAssertTrue(restored.allows(editor, in: .ungrouped))
+        XCTAssertEqual(restored.group(of: otherEditor), communication)
+    }
+
     func testAssignmentsRoundTripWithoutFollowingAReusedProcess() throws {
         var catalogue = WindowGroupCatalogue()
         let group = try XCTUnwrap(catalogue.add("Projects"))

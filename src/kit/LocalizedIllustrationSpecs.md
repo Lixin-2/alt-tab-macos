@@ -42,50 +42,10 @@ cached by bundle, resource, locale, appearance, direction and text overrides, bo
 48 entries. Shared drawer caches are bounded at four bundles. Drawing an existing image
 does not repeat string substitution or fitting. Illustrations stay outside switcher input.
 
-All Settings appearance cards, Customize previews, Day 4 cards, Pro feature comparisons,
-and permission scenes use these resources. The rabbit and app/menu icons remain branding;
-interactive keycaps, success ticks, speech bubbles and ordinary controls remain native.
-Pro badges are native ProBadgeView overlays, never part of SVG artwork. Comparison headings
-and captions remain SVG text. An optional ID-to-string override supplies evidence-dependent
-wording (such as “With Pro”); overrides participate in the image cache key.
+Settings appearance cards, style previews, and permission scenes use these resources. The
+rabbit and app and menu icons are separate assets. Interactive keycaps, success ticks, speech
+bubbles, and ordinary controls use AppKit views. Illustration text overrides participate in
+the image cache key.
 
-Every compiled resource is checked for native vector drawing. The compiler rejects unsupported
-features and external resources. Canonical sources retain bounded text metadata and no Pro badge. The two comparison desktops remain stationary;
-only the switcher is scaled for Auto Size. All three Settings styles are reviewed at native sizes.
-Switcher illustrations select the second item when available, consistently across Show/Hide
-and comparison variants. Search places its field inside the switcher above two matching
-Japan windows, compared with twelve smaller unfiltered windows. Shortcut captions sit
-below their examples, with a clear gap after the continuation dots. Comparison captions share
-a 218-unit baseline. Search shows tightly bounded yellow query matches in the two result
-titles, without a caret in its query field. Permission scenes retain their content scale with 12 extra points of desktop padding
-on each side, and use the same centered shaft-and-chevron arrow as the comparisons.
-English example titles fit at their authored font sizes without truncation; use shorter examples
-instead of relying on localization fitting. Customize Show/Hide pairs retain the same scene.
-The visible state outlines the affected accessory in red; the hidden state removes both the
-accessory and its outline. Status and Space indicators are circled at the title's trailing edge.
-The recording permission comparison shows app icons and names before permission, then window
-previews and concrete window titles afterward.
-App Icons uses a 24-unit inset around the visible 60-unit icon silhouettes on every side.
-Its icon clips and borders share a rounded continuous contour. The selection centerline
-is offset four units along that contour's normals, keeping an even gap through the corners.
-The 272-by-108 switcher extends the same squircle profile across its straight edges.
-The middle icon is selected so its title stays clear of the switcher's rounded corners.
-The selected title fits inside the bottom inset, with a small gap below the selection outline
-and at least four units below the text. Space numbers use explicit positions based on their native glyph
-outlines; text advance widths alone do not visually center the digits.
-
-Illustrations are decorative and excluded from the accessibility tree. Their surrounding headings,
-instructions and interactive controls provide the meaning without narrating example window content.
-
-All example window names, page content and comparison captions have entries in all 21 app
-language tables. Short examples must fit without truncation in every authored text slot.
-Safari branding, physical keycap legends and numeric Space labels are language-independent.
-The coverage test reads the shipped language tables and checks every compiled text node.
-
-Search result titles are translated as complete phrases, so word order can vary by language.
-`data-highlight-query` and `data-highlight-i18n` identify the localized matching word;
-`data-highlight-fill`, `data-highlight-text-fill` and `data-highlight-layout` own its colors
-and baseline-relative offset, height, horizontal padding and corner radius. Native drawing
-uses shaped glyph bounds to position the highlight, including RTL text and combining marks.
-`data-preview-only` shapes/text preserve the English highlight in a standalone SVG editor;
-the compiler omits them because runtime highlighting follows the localized title instead.
+The compiler rejects unsupported SVG features and external resources. Each illustration
+uses native vector drawing for its scene, and illustration text remains localizable.

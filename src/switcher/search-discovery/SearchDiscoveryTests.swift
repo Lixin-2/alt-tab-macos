@@ -5,13 +5,13 @@ import XCTest
 final class SearchDiscoveryTests: XCTestCase {
     private let now = Date(timeIntervalSince1970: 1_800_000_000)
     private var context: SearchDiscoveryPolicy.Context {
-        .init(access: .trial(day: 5), windowCount: 8, hasShortcut: true)
+        .init(windowCount: 8, hasShortcut: true)
     }
 
     func testMascotFillsItsSlotWithoutClippingTheArtwork() throws {
         _ = NSApplication.shared
         let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("resources/pro-rabbit.png")
+            .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("resources/rabbit-mascot.png")
         let source = try XCTUnwrap(NSImage(contentsOf: file))
         func visibleBounds(_ image: NSImage) throws -> CGRect {
             let view = NSImageView(frame: NSRect(x: 0, y: 0, width: 76, height: 76))
@@ -42,24 +42,6 @@ final class SearchDiscoveryTests: XCTestCase {
         XCTAssertFalse(c.isEligible(history: history))
         c.windowCount = 8
         XCTAssertTrue(c.isEligible(history: history))
-    }
-
-    func testTrialCalendarReservesExistingPrompts() {
-        for day in -1...15 {
-            var c = context
-            c.access = .trial(day: day)
-            XCTAssertEqual(c.isEligible(history: .init(hasSearched: false)),
-                           [1, 2, 4, 5, 6, 7, 8, 9, 10].contains(day), "day \(day)")
-        }
-    }
-
-    func testPurchaseAndExpirationStopDiscovery() {
-        var c = context
-        XCTAssertTrue(c.isEligible(history: .init(hasSearched: false)))
-        c.access = .pro
-        XCTAssertFalse(c.isEligible(history: .init(hasSearched: false)))
-        c.access = .locked
-        XCTAssertFalse(c.isEligible(history: .init(hasSearched: false)))
     }
 
     func testUnknownOrUsedSearchNeverOffersHint() {
@@ -128,8 +110,8 @@ final class SearchDiscoveryTests: XCTestCase {
 
     #if DEBUG
     func testQAPreviewBypassesDiscoveryEligibilityOnlyForItsSession() {
-        let c = SearchDiscoveryPolicy.Context(access: .locked, windowCount: 1, enabled: false,
-                                              optedOut: true, hasShortcut: true)
+        let c = SearchDiscoveryPolicy.Context(windowCount: 1, enabled: false,
+                                              hasShortcut: true)
         let history = SearchDiscoveryPolicy.History(hasSearched: true, exposures: 3, lastExposure: now)
         let preview = SearchDiscoveryPolicy.Opportunity()
         preview.isPreview = true
@@ -263,7 +245,6 @@ final class SearchDiscoveryTests: XCTestCase {
             XCTAssertFalse(panel.hintLabel.isSelectable)
             XCTAssertFalse(panel.hintLabel.cell!.usesSingleLineMode)
             XCTAssertTrue(try XCTUnwrap(panel.hintLabel.accessibilityLabel()?.contains("Command Shift F")))
-            XCTAssertFalse(panel.hintLabel.stringValue.contains("Pro"))
             XCTAssertFalse(panel.hintLabel.frame.intersects(panel.dismissButton.frame))
             XCTAssertTrue(NSRect(origin: .zero, size: size).contains(panel.hintLabel.frame))
             XCTAssertEqual(panel.background.layer?.borderWidth, 0)
@@ -353,7 +334,7 @@ final class SearchDiscoveryTests: XCTestCase {
     func testMessageAndTipUseEqualSharedBodyInsets() throws {
         _ = NSApplication.shared
         for emphasized in [false, true] {
-            let message = MascotMessageView(title: "Trial status", message: "Get Pro to keep these features",
+            let message = MascotMessageView(title: "Search windows", message: "Type to filter by app or title",
                 emphasizeMessage: emphasized)
             let window = NSWindow(contentRect: .zero, styleMask: [], backing: .buffered, defer: false)
             window.contentView = message
@@ -429,7 +410,6 @@ final class SearchDiscoveryTests: XCTestCase {
         var history = SearchDiscoveryPolicy.History(hasSearched: false)
         history.hasUsedExtraShortcut = false
         var context = SearchDiscoveryPolicy.Context(
-            access: .trial(day: 5),
             windowCount: 3,
             hasShortcut: true,
             extraShortcut: true

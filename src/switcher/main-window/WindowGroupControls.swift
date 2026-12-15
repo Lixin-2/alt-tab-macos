@@ -1,6 +1,7 @@
 import Cocoa
 
 enum WindowGroups {
+    static let catalogueDidChange = Notification.Name("windowGroupCatalogueDidChange")
     private static let key = "windowGroupCatalogue"
     private(set) static var catalogue = UserDefaults.standard.data(forKey: key)
         .flatMap { try? JSONDecoder().decode(WindowGroupCatalogue.self, from: $0) } ?? WindowGroupCatalogue()
@@ -22,20 +23,34 @@ enum WindowGroups {
 
     static func add(_ name: String) -> UUID? {
         guard let id = catalogue.add(name) else { return nil }
-        save()
+        saveCatalogueChange()
         return id
     }
 
     static func rename(_ id: UUID, to name: String) -> Bool {
         guard catalogue.rename(id, to: name) else { return false }
-        save()
+        saveCatalogueChange()
         return true
+    }
+
+    static func remove(_ id: UUID) {
+        guard catalogue.remove(id) else { return }
+        saveCatalogueChange()
+        if let session = SwitcherSession.current, session.windowGroupScope == .group(id) {
+            session.windowGroupScope = .all
+            App.refreshUiAfterWindowGroupChange()
+        }
     }
 
     static func assign(_ member: WindowGroupMember, to group: UUID?) {
         guard let window = Windows.byWindowId[member.windowId], Self.member(window) == member else { return }
         catalogue.assign(member, to: group)
         save()
+    }
+
+    private static func saveCatalogueChange() {
+        save()
+        NotificationCenter.default.post(name: catalogueDidChange, object: nil)
     }
 
     private static func save() {
@@ -131,37 +146,19 @@ final class WindowGroupControls: NSObject {
 
     @objc private func createGroup(_ item: NSMenuItem) {
         let member = item.representedObject as? WindowGroupMember
-        editName(NSLocalizedString("New Window Group…", comment: ""), initial: "") { name in
-            guard let id = WindowGroups.add(name) else { return false }
-            if let member { WindowGroups.assign(member, to: id) }
-            return true
-        }
+        App.hideUi(afterDismissal: {
+            App.shared.activate(ignoringOtherApps: true)
+            guard let id = WindowGroupNamePrompt().runModal(), let member else { return }
+            WindowGroups.assign(member, to: id)
+        })
     }
 
     @objc private func renameGroup(_ item: NSMenuItem) {
         guard let id = item.representedObject as? UUID,
               let group = WindowGroups.catalogue.groups.first(where: { $0.id == id }) else { return }
-        editName(NSLocalizedString("Rename Window Group…", comment: ""), initial: group.name) {
-            WindowGroups.rename(id, to: $0)
-        }
-    }
-
-    private func editName(_ title: String, initial: String, save: @escaping (String) -> Bool) {
         App.hideUi(afterDismissal: {
             App.shared.activate(ignoringOtherApps: true)
-            let field = NSTextField(string: initial)
-            field.frame.size = NSSize(width: 240, height: 24)
-            field.placeholderString = NSLocalizedString("Window Group Name", comment: "")
-            let alert = NSAlert()
-            alert.messageText = title
-            alert.accessoryView = field
-            alert.addButton(withTitle: NSLocalizedString("OK", comment: ""))
-            alert.addButton(withTitle: NSLocalizedString("Cancel", comment: ""))
-            alert.window.initialFirstResponder = field
-            while alert.runModal() == .alertFirstButtonReturn {
-                if save(field.stringValue) { return }
-                alert.informativeText = NSLocalizedString("Enter a unique window group name.", comment: "")
-            }
+            _ = WindowGroupNamePrompt(group: group).runModal()
         })
     }
 
@@ -182,5 +179,55 @@ final class WindowGroupControls: NSObject {
     private struct Move {
         let member: WindowGroupMember
         let group: UUID?
+    }
+}
+
+final class WindowGroupNamePrompt: NSObject, NSTextFieldDelegate {
+    private let group: WindowGroup?
+    private let alert = NSAlert()
+    private let field: NSTextField
+    private let confirm: NSButton
+
+    init(group: WindowGroup? = nil) {
+        self.group = group
+        field = NSTextField(string: group?.name ?? "")
+        alert.messageText = group == nil ? NSLocalizedString("New Window Group…", comment: "") : NSLocalizedString("Rename Window Group…", comment: "")
+        alert.informativeText = NSLocalizedString("Enter a unique window group name.", comment: "")
+        confirm = alert.addButton(withTitle: NSLocalizedString("OK", comment: ""))
+        alert.addButton(withTitle: NSLocalizedString("Cancel", comment: ""))
+        super.init()
+        field.frame.size = NSSize(width: 260, height: 24)
+        field.placeholderString = NSLocalizedString("Window Group Name", comment: "")
+        field.delegate = self
+        alert.accessoryView = field
+        alert.window.initialFirstResponder = field
+        updateValidity()
+    }
+
+    func runModal() -> UUID? {
+        guard alert.runModal() == .alertFirstButtonReturn else { return nil }
+        return save()
+    }
+
+    func beginSheet(for window: NSWindow, completion: @escaping (UUID) -> Void) {
+        alert.beginSheetModal(for: window) { response in
+            guard response == .alertFirstButtonReturn, let id = self.save() else { return }
+            completion(id)
+        }
+    }
+
+    func controlTextDidChange(_ notification: Notification) {
+        updateValidity()
+    }
+
+    private func updateValidity() {
+        confirm.isEnabled = WindowGroups.catalogue.canUseName(field.stringValue, for: group?.id)
+    }
+
+    private func save() -> UUID? {
+        if let group {
+            return WindowGroups.rename(group.id, to: field.stringValue) ? group.id : nil
+        }
+        return WindowGroups.add(field.stringValue)
     }
 }

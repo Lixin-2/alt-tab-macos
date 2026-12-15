@@ -53,6 +53,18 @@ struct WindowGroupCatalogue: Codable {
         return true
     }
 
+    mutating func remove(_ id: UUID) -> Bool {
+        guard let index = groups.firstIndex(where: { $0.id == id }) else { return false }
+        groups.remove(at: index)
+        assignments = assignments.filter { $0.value != id }
+        if scope == .group(id) { scope = .all }
+        return true
+    }
+
+    func canUseName(_ name: String, for group: UUID?) -> Bool {
+        availableName(name, excluding: group) != nil
+    }
+
     mutating func assign(_ window: WindowGroupMember, to group: UUID?) {
         if let group, !groups.contains(where: { $0.id == group }) { return }
         assignments[window] = group

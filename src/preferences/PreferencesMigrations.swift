@@ -4,7 +4,7 @@ class PreferencesMigrations {
     /// Injectable so tests can run migrations against an isolated `UserDefaults` suite.
     /// Production keeps `.standard`; behavior is unchanged.
     static var defaults = UserDefaults.standard
-    private(set) static var didUpdate = false
+    static var isFreshInstall: Bool { defaults.bool(forKey: "onboardingFreshInstall") }
 
     static func removeCorruptedPreferences() {
         // from v5.1.0+, there are crash reports of users somehow having their hold shortcuts set to ""
@@ -18,8 +18,13 @@ class PreferencesMigrations {
     static func migratePreferences() {
         let preferencesKey = "preferencesVersion"
         let existingVersion = Self.defaults.string(forKey: preferencesKey)
-        didUpdate = isVersionUpgrade(from: existingVersion, to: App.version)
-        ProTransitionState.markFreshInstallIfUnknown(existingVersion == nil)
+        let onboardingKey = "onboardingFreshInstall"
+        if Self.defaults.object(forKey: onboardingKey) == nil {
+            let legacy = UserDefaults(suiteName: "\(App.bundleIdentifier).license")
+            if let legacy { restoreRememberedAppearance(from: legacy) }
+            let fresh = legacy?.object(forKey: "proTransition.isFreshInstall") as? Bool ?? (existingVersion == nil)
+            Self.defaults.set(fresh, forKey: onboardingKey)
+        }
         if let versionInPlist = existingVersion {
             if versionInPlist != "#VERSION#" && versionInPlist.compare(App.version, options: .numeric) != .orderedDescending {
                 updateToNewPreferences(versionInPlist)
@@ -28,9 +33,22 @@ class PreferencesMigrations {
         Self.defaults.set(App.version, forKey: preferencesKey)
     }
 
-    static func isVersionUpgrade(from previous: String?, to current: String) -> Bool {
-        guard let previous, !previous.isEmpty, previous != "#VERSION#", current != "#VERSION#" else { return false }
-        return previous.compare(current, options: .numeric) == .orderedAscending
+    /// Restore saved selections when the stored value still matches the old fallback.
+    static func restoreRememberedAppearance(from legacy: UserDefaults) {
+        let preferences = [
+            ("AppearanceStyle", "appearanceStyle", "0", [1, 2]),
+            ("AppearanceSize", "appearanceSize", "1", [3]),
+            ("ShortcutStyle", "shortcutStyle", "1", [2]),
+        ]
+        for (snapshot, preference, fallback, validIndices) in preferences {
+            for suffix in ["", "Override"] {
+                let key = preference + suffix
+                guard defaults.string(forKey: key) == fallback,
+                      let index = legacy.object(forKey: "proTransition.remembered" + snapshot + suffix) as? Int,
+                      validIndices.contains(index) else { continue }
+                defaults.set(String(index), forKey: key)
+            }
+        }
     }
 
     static func updateToNewPreferences(_ versionInPlist: String) {

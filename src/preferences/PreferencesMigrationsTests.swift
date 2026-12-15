@@ -30,16 +30,28 @@ final class PreferencesMigrationsTests: XCTestCase {
         super.tearDown()
     }
 
-    // MARK: - A. Version gating (shouldRun)
-
-    func testUpdateDetectionRequiresAnExistingOlderRelease() {
-        for previous in [nil, "", "#VERSION#", "11.10.0", "11.11.0"] {
-            XCTAssertFalse(PreferencesMigrations.isVersionUpgrade(from: previous, to: "11.10.0"))
-        }
-        XCTAssertTrue(PreferencesMigrations.isVersionUpgrade(from: "11.9.0", to: "11.10.0"))
-        XCTAssertTrue(PreferencesMigrations.isVersionUpgrade(from: "7.0.0", to: "11.10.0"))
-        XCTAssertFalse(PreferencesMigrations.isVersionUpgrade(from: "11.9.0", to: "#VERSION#"))
+    func testRestoresRememberedAppearanceOnlyForValidDowngradedPreferences() {
+        let legacyName = suiteName + ".legacy"
+        let legacy = TestDefaults.make(legacyName)
+        defer { TestDefaults.tearDown(legacy, legacyName) }
+        legacy.set(2, forKey: "proTransition.rememberedAppearanceStyle")
+        legacy.set(3, forKey: "proTransition.rememberedAppearanceSize")
+        legacy.set(7, forKey: "proTransition.rememberedShortcutStyle")
+        legacy.set(1, forKey: "proTransition.rememberedAppearanceStyleOverride")
+        legacy.set(2, forKey: "proTransition.rememberedShortcutStyleOverride")
+        defaults.set("0", forKey: "appearanceStyle")
+        defaults.set("2", forKey: "appearanceSize")
+        defaults.set("1", forKey: "shortcutStyle")
+        defaults.set("1", forKey: "shortcutStyleOverride")
+        PreferencesMigrations.restoreRememberedAppearance(from: legacy)
+        XCTAssertEqual(defaults.string(forKey: "appearanceStyle"), "2")
+        XCTAssertEqual(defaults.string(forKey: "appearanceSize"), "2")
+        XCTAssertEqual(defaults.string(forKey: "shortcutStyle"), "1")
+        XCTAssertEqual(defaults.string(forKey: "shortcutStyleOverride"), "2")
+        XCTAssertNil(defaults.string(forKey: "appearanceStyleOverride"))
     }
+
+    // MARK: - A. Version gating (shouldRun)
 
     func testVersionGatingRunsForOlderStoredVersion() {
         XCTAssertTrue(PreferencesMigrations.shouldRun("6.0.0", "10.13.0"))
@@ -365,10 +377,6 @@ enum ShowHowPreference {
 
 extension App {
     static let version = "99.99.99"
-}
-
-extension ProTransitionState {
-    static func markFreshInstallIfUnknown(_ value: Bool) {}
 }
 
 // Preferences encoding surface used by the migrations

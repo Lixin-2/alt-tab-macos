@@ -21,7 +21,6 @@ enum StartupRecovery {
         precondition(Thread.isMainThread)
         guard policy.beginFailure() else { return }
         Logger.error { "Mandatory input unavailable: \(reason)" }
-        ProTransitionManager.shared.suspendForRecovery()
         App.hideUi()
         KeyboardEvents.stopForRecovery()
         CursorEvents.stopForRecovery()
@@ -82,7 +81,7 @@ enum StartupRecovery {
     static func configureForQa(control: String, recoverAfter: Int?) throws {
         guard QaLifecycle.enabled else { return }
         try store.retryManually()
-        let defaults = UserDefaults(suiteName: QaLifecycle.licenseSuite)!
+        let defaults = UserDefaults(suiteName: QaLifecycle.defaultsSuite)!
         defaults.set(control, forKey: "qa.inputFailure")
         defaults.set(recoverAfter, forKey: "qa.inputRecoveryAfter")
         guard defaults.synchronize() else { throw CocoaError(.fileWriteUnknown) }
@@ -90,7 +89,7 @@ enum StartupRecovery {
 
     static func shouldFail(_ control: String) -> Bool {
         guard QaLifecycle.enabled else { return false }
-        let defaults = UserDefaults(suiteName: QaLifecycle.licenseSuite)!
+        let defaults = UserDefaults(suiteName: QaLifecycle.defaultsSuite)!
         guard defaults.string(forKey: "qa.inputFailure") == control else { return false }
         let count = (try? store.read()?.failures) ?? 0
         let recoverAfter = defaults.object(forKey: "qa.inputRecoveryAfter") as? Int

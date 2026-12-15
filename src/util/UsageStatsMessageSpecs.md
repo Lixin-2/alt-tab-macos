@@ -4,7 +4,7 @@
 
 ## Summary
 
-The Pro windows and the switcher show usage counts ("Search uses during your trial: 1,234").
+The switcher and About window show counts formatted for the current locale.
 `UsageStatsTestable` formats those counts for display.
 
 ## Behavior & edge cases
