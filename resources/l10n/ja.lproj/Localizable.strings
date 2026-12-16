@@ -268,7 +268,9 @@
 /* Startup recovery */
 "Try again" = "再試行";
 "Ungrouped Windows" = "グループ未設定のウインドウ";
-"Window Group · %@" = "ウインドウグループ · %@";
+"Window Groups" = "ウインドウグループ";
+"Previous card in group" = "グループ内の前のカード";
+"Next card in group" = "グループ内の次のカード";
 "New Window Group…" = "新規ウインドウグループ…";
 "Rename Window Group…" = "ウインドウグループの名前を変更…";
 "Remove from Window Group" = "ウインドウグループから削除";

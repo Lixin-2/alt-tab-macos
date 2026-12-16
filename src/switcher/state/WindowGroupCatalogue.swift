@@ -22,6 +22,17 @@ enum WindowGroupStep {
     case next
 }
 
+enum WindowGroupCardShortcut: String, CaseIterable {
+    case previous = "previousCardInGroupShortcut"
+    case next = "nextCardInGroupShortcut"
+
+    var keyEquivalent: String { self == .previous ? "[" : "]" }
+
+    static func isAvailable(in scope: WindowGroupScope?, gridIsPresented: Bool) -> Bool {
+        gridIsPresented && scope != nil
+    }
+}
+
 struct WindowGroupCatalogue: Codable {
     private(set) var groups = [WindowGroup]()
     private var savedScope: WindowGroupScope = .ungrouped

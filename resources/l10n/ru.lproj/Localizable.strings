@@ -268,7 +268,9 @@
 /* Startup recovery */
 "Try again" = "Повторить попытку";
 "Ungrouped Windows" = "Окна без группы";
-"Window Group · %@" = "Группа окон · %@";
+"Window Groups" = "Группы окон";
+"Previous card in group" = "Предыдущая карточка в группе";
+"Next card in group" = "Следующая карточка в группе";
 "New Window Group…" = "Новая группа окон…";
 "Rename Window Group…" = "Переименовать группу окон…";
 "Remove from Window Group" = "Удалить из группы окон";

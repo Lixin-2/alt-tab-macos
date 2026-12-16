@@ -268,7 +268,9 @@
 /* Startup recovery */
 "Try again" = "다시 시도";
 "Ungrouped Windows" = "그룹 없는 윈도우";
-"Window Group · %@" = "윈도우 그룹 · %@";
+"Window Groups" = "윈도우 그룹";
+"Previous card in group" = "그룹 내 이전 카드";
+"Next card in group" = "그룹 내 다음 카드";
 "New Window Group…" = "새 윈도우 그룹…";
 "Rename Window Group…" = "윈도우 그룹 이름 변경…";
 "Remove from Window Group" = "윈도우 그룹에서 제거";

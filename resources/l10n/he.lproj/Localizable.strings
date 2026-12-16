@@ -268,7 +268,9 @@
 /* Startup recovery */
 "Try again" = "ניסיון נוסף";
 "Ungrouped Windows" = "חלונות ללא קבוצה";
-"Window Group · %@" = "קבוצת חלונות · %@";
+"Window Groups" = "קבוצות חלונות";
+"Previous card in group" = "הכרטיס הקודם בקבוצה";
+"Next card in group" = "הכרטיס הבא בקבוצה";
 "New Window Group…" = "קבוצת חלונות חדשה…";
 "Rename Window Group…" = "שינוי שם קבוצת החלונות…";
 "Remove from Window Group" = "הסרה מקבוצת החלונות";

@@ -268,7 +268,9 @@
 /* Startup recovery */
 "Try again" = "重试";
 "Ungrouped Windows" = "未分组窗口";
-"Window Group · %@" = "窗口分组 · %@";
+"Window Groups" = "窗口分组";
+"Previous card in group" = "组内上一张卡片";
+"Next card in group" = "组内下一张卡片";
 "New Window Group…" = "新建窗口分组…";
 "Rename Window Group…" = "重命名窗口分组…";
 "Remove from Window Group" = "移出窗口分组";

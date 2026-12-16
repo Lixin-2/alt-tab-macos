@@ -1,9 +1,11 @@
 # Window groups
 
-The switcher opens in the last selected scope. The group picker changes the scope and leaves focus with the current app until the user chooses a window. All Windows includes grouped and ungrouped windows. An empty group leaves the picker available.
+Settings → Manage Window Groups selects Normal Mode or Group Mode and manages names. Normal Mode keeps AltTab’s standard card cycling and has no group tabs. Group Mode reopens at its last scope. The first summon opens the switcher; repeating the summon or reverse switch shortcut cycles through Ungrouped Windows and custom groups in tab order. Legacy All Windows selections open in Ungrouped Windows.
 
-Assign or remove a window through its tile’s context menu. A window belongs to one group. Scope filtering combines with shortcut filters and search. Within a group, the normal shortcut ordering applies. With one-window-per-app shortcuts, the representative comes from the eligible windows in the current group.
+The group tabs sit above the cards. Clicking a tab changes the scope and keeps the switcher open without activating a window, even when the pointer transaction includes the release of the summon modifier. Tabs stay available for empty groups; the active tab scrolls into view when the selection or strip layout changes.
 
-Settings → Manage Window Groups lists custom groups and offers creation, renaming, and deletion. Deleting a group returns its windows to Ungrouped Windows. If the deleted group was selected, the scope becomes All Windows.
+Previous Card and Next Card in Group default to `[` and `]`. They use the existing shortcut recorder, work only while the grouped switcher is visible, and cycle through eligible cards without changing tabs. During search editing, unmodified printable keys still go to the field. A new default must not override an existing conflicting shortcut.
 
-Group names and assignments are saved locally. The window ID, owning process ID and process launch time let AltTab restore assignments for windows that are still open when AltTab restarts. A relaunched application or newly opened window can be assigned again.
+Assign, remove, or move a window to a new group through its tile’s context menu. A window belongs to one group. Group filtering combines with shortcut filters and search. For one-window-per-app shortcuts, the representative comes from the eligible windows in the current group.
+
+Deleting a group returns its windows to Ungrouped Windows and resets the selected scope if it was that group. Names and assignments are saved locally. The window ID, owning process ID and process launch time restore assignments to windows still open when AltTab restarts, not to windows from a relaunched app.

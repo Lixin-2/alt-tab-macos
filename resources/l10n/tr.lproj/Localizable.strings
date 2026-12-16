@@ -268,7 +268,9 @@
 /* Startup recovery */
 "Try again" = "Yeniden dene";
 "Ungrouped Windows" = "Grupsuz Pencereler";
-"Window Group · %@" = "Pencere Grubu · %@";
+"Window Groups" = "Pencere grupları";
+"Previous card in group" = "Gruptaki önceki kart";
+"Next card in group" = "Gruptaki sonraki kart";
 "New Window Group…" = "Yeni Pencere Grubu…";
 "Rename Window Group…" = "Pencere Grubunu Yeniden Adlandır…";
 "Remove from Window Group" = "Pencere Grubundan Çıkar";

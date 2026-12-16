@@ -13,6 +13,7 @@ class ShortcutsWhenActiveSheet: SheetWindow {
     private static let labelFullscreen = ControlsTab.staticShortcutLabels["toggleFullscreenWindowShortcut"]!
     private static let labelQuit = ControlsTab.staticShortcutLabels["quitAppShortcut"]!
     private static let labelHideShow = ControlsTab.staticShortcutLabels["hideShowAppShortcut"]!
+    private static let cardShortcutLabels = WindowGroupCardShortcut.allCases.map { ControlsTab.staticShortcutLabels[$0.rawValue]! }
 
     /// Pre-build search index for the open-button. See `SettingsSearchIndex.sheetSearchableStrings`.
     static let searchableStrings: [String] = [
@@ -20,7 +21,7 @@ class ShortcutsWhenActiveSheet: SheetWindow {
         labelFocus, labelPrevious, labelCancel,
         labelSearch,
         labelClose, labelMinDemin, labelFullscreen, labelQuit, labelHideShow,
-    ]
+    ] + cardShortcutLabels
 
     override func makeContentView() -> NSView {
         let focusWindowShortcut = TableGroupView.Row(leftTitle: Self.labelFocus,
@@ -42,6 +43,11 @@ class ShortcutsWhenActiveSheet: SheetWindow {
         let table = TableGroupView(title: Self.title, width: SheetWindow.width)
         _ = table.addRow(focusWindowShortcut)
         _ = table.addRow(previousWindowShortcut)
+        for (shortcut, label) in zip(WindowGroupCardShortcut.allCases, Self.cardShortcutLabels) {
+            let key = shortcut.rawValue
+            let recorder = LabelAndControl.makeLabelWithRecorder(label, key, ControlsTab.shortcuts[key]?.shortcut, labelPosition: .right)[0]
+            table.addRow(leftText: label, rightViews: [recorder])
+        }
         _ = table.addRow(cancelShortcut)
         table.addRow(leftText: Self.labelSearch,
             rightViews: [LabelAndControl.makeLabelWithRecorder(Self.labelSearch, "searchShortcut", Preferences.searchShortcut, labelPosition: .right)[0]])

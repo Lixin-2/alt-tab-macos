@@ -77,6 +77,10 @@ enum ShortcutActions {
             action.perform()
             return
         }
+        if let card = WindowGroupCardShortcut(rawValue: id) {
+            App.cycleSelection(card == .next ? .leading : .trailing)
+            return
+        }
         if id.hasPrefix("holdShortcut") {
             App.focusTarget()
             return

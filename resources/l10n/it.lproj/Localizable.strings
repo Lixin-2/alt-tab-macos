@@ -268,7 +268,9 @@
 /* Startup recovery */
 "Try again" = "Riprova";
 "Ungrouped Windows" = "Finestre senza gruppo";
-"Window Group · %@" = "Gruppo di finestre · %@";
+"Window Groups" = "Gruppi di finestre";
+"Previous card in group" = "Scheda precedente del gruppo";
+"Next card in group" = "Scheda successiva del gruppo";
 "New Window Group…" = "Nuovo gruppo di finestre…";
 "Rename Window Group…" = "Rinomina gruppo di finestre…";
 "Remove from Window Group" = "Rimuovi dal gruppo di finestre";

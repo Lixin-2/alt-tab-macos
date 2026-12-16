@@ -49,10 +49,6 @@ enum WindowGroups {
     static func remove(_ id: UUID) {
         guard catalogue.remove(id) else { return }
         saveCatalogueChange()
-        if let session = SwitcherSession.current, session.windowGroupScope == .group(id) {
-            session.windowGroupScope = catalogue.scope
-            App.refreshUiAfterWindowGroupChange()
-        }
     }
 
     static func assign(_ member: WindowGroupMember, to group: UUID?) {
@@ -64,6 +60,9 @@ enum WindowGroups {
     private static func saveCatalogueChange() {
         save()
         NotificationCenter.default.post(name: catalogueDidChange, object: nil)
+        guard let session = SwitcherSession.current, session.windowGroupScope != nil else { return }
+        session.windowGroupScope = catalogue.scope
+        App.refreshUiAfterWindowGroupChange()
     }
 
     private static func save() {
@@ -75,45 +74,94 @@ enum WindowGroups {
 
 final class WindowGroupControls: NSObject {
     static let shared = WindowGroupControls()
-    static let height: CGFloat = 25
-    static let spacing: CGFloat = 9
-    static let minimumWidth: CGFloat = 190
+    static let height: CGFloat = 24
+    static let spacing: CGFloat = 8
+    static let minimumWidth: CGFloat = 240
     private let ungrouped = NSLocalizedString("Ungrouped Windows", comment: "")
-    private lazy var picker: NSButton = {
-        let button = NSButton(title: "", target: self, action: #selector(showGroups(_:)))
-        button.bezelStyle = .rounded
-        button.image = NSImage(systemSymbolName: "chevron.down", accessibilityDescription: nil)
-        button.imagePosition = .imageTrailing
-        button.cell?.lineBreakMode = .byTruncatingTail
-        return button
-    }()
+    private let strip = NSScrollView()
+    private let document = NSView()
+    private var groups = [WindowGroup]()
+    private var tabs = [GroupTab]()
+    private weak var lastSession: SwitcherSession?
+    private var lastScope: WindowGroupScope?
+    private var lastWidth: CGFloat?
+    private var lastDirection: NSUserInterfaceLayoutDirection?
+    private static let tabFont = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize, weight: .medium)
+    private static let selectedTabFont = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize, weight: .semibold)
+    private static let tabPadding: CGFloat = 20
+    private static let tabMaximumWidth: CGFloat = 180
 
-    var view: NSView { picker }
+    override init() {
+        super.init()
+        strip.documentView = document
+        strip.drawsBackground = false
+        strip.hasHorizontalScroller = true
+        strip.autohidesScrollers = true
+        strip.scrollerStyle = .overlay
+        strip.horizontalScrollElasticity = .none
+        strip.verticalScrollElasticity = .none
+        strip.setAccessibilityLabel(NSLocalizedString("Window Groups", comment: ""))
+    }
+
+    var view: NSView { strip }
 
     func prepare() {
-        let scope = SwitcherSession.current?.windowGroupScope ?? .ungrouped
-        let label = String(format: NSLocalizedString("Window Group · %@", comment: ""), scopeTitle(scope))
-        if picker.title != label {
-            picker.title = label
-            picker.setAccessibilityLabel(label)
-            picker.toolTip = label
+        guard let session = SwitcherSession.current, let scope = session.windowGroupScope else { return }
+        let groupsChanged = rebuildTabsIfNeeded()
+        let width = strip.contentSize.width
+        let direction = App.shared.userInterfaceLayoutDirection
+        let layoutChanged = groupsChanged || width != lastWidth || direction != lastDirection
+        if layoutChanged {
+            layoutTabs(width: width, direction: direction)
+            lastWidth = width
+            lastDirection = direction
+        }
+        for tab in tabs {
+            let selected = tab.scope == scope
+            tab.update(selected: selected, font: selected ? Self.selectedTabFont : Self.tabFont)
+        }
+        if layoutChanged || lastScope != scope || lastSession !== session {
+            lastSession = session
+            lastScope = scope
+            if let selected = tabs.first(where: { $0.scope == scope }) {
+                document.scrollToVisible(selected.frame)
+            }
         }
     }
 
-    @objc private func showGroups(_ sender: NSButton) {
-        guard let session = SwitcherSession.current, let scope = session.windowGroupScope else { return }
+    private func rebuildTabsIfNeeded() -> Bool {
+        let newGroups = WindowGroups.catalogue.groups
+        guard tabs.isEmpty || groups != newGroups else { return false }
+        groups = newGroups
+        tabs.forEach { $0.removeFromSuperview() }
+        tabs = [makeTab(.ungrouped, ungrouped)] + groups.map { makeTab(.group($0.id), $0.name) }
+        tabs.forEach { document.addSubview($0) }
+        return true
+    }
+
+    private func makeTab(_ scope: WindowGroupScope, _ title: String) -> GroupTab {
+        GroupTab(scope, title: title, target: self, action: #selector(selectTab(_:)))
+    }
+
+    private func layoutTabs(width: CGFloat, direction: NSUserInterfaceLayoutDirection) {
+        let widths = tabs.map { tab in
+            let textWidth = (tab.name as NSString).size(withAttributes: [.font: Self.selectedTabFont]).width
+            return min(width, Self.tabMaximumWidth, ceil(textWidth + Self.tabPadding))
+        }
+        let documentWidth = max(width, widths.reduce(0, +))
+        document.setFrameSize(NSSize(width: documentWidth, height: Self.height))
+        let leftToRight = direction == .leftToRight
+        var x: CGFloat = 0
+        for (tab, tabWidth) in zip(tabs, widths) {
+            tab.frame = NSRect(x: leftToRight ? x : documentWidth - x - tabWidth, y: 0, width: tabWidth, height: Self.height)
+            x += tabWidth
+        }
+    }
+
+    @objc private func selectTab(_ tab: GroupTab) {
+        guard let session = SwitcherSession.current, session.windowGroupScope != nil else { return }
         session.forceDoNothingOnRelease = true
-        let menu = NSMenu()
-        for option in WindowGroups.catalogue.scopes {
-            let item = addAction(scopeTitle(option), #selector(selectGroup(_:)), option, to: menu)
-            item.state = scope == option ? .on : .off
-        }
-        menu.addItem(.separator())
-        addAction(NSLocalizedString("New Window Group…", comment: ""), #selector(createGroup(_:)), nil, to: menu)
-        if case .group(let id) = scope {
-            addAction(NSLocalizedString("Rename Window Group…", comment: ""), #selector(renameGroup(_:)), id, to: menu)
-        }
-        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: sender.bounds.minY), in: sender)
+        WindowGroups.select(tab.scope)
     }
 
     func assignmentMenu(for window: Window) -> NSMenu? {
@@ -136,11 +184,6 @@ final class WindowGroupControls: NSObject {
         return menu
     }
 
-    @objc private func selectGroup(_ item: NSMenuItem) {
-        guard let scope = item.representedObject as? WindowGroupScope else { return }
-        WindowGroups.select(scope)
-    }
-
     @objc private func moveWindow(_ item: NSMenuItem) {
         guard let move = item.representedObject as? Move else { return }
         WindowGroups.assign(move.member, to: move.group)
@@ -156,22 +199,6 @@ final class WindowGroupControls: NSObject {
         })
     }
 
-    @objc private func renameGroup(_ item: NSMenuItem) {
-        guard let id = item.representedObject as? UUID,
-              let group = WindowGroups.catalogue.groups.first(where: { $0.id == id }) else { return }
-        App.hideUi(afterDismissal: {
-            App.shared.activate(ignoringOtherApps: true)
-            _ = WindowGroupNamePrompt(group: group).runModal()
-        })
-    }
-
-    private func scopeTitle(_ scope: WindowGroupScope) -> String {
-        switch scope {
-            case .all, .ungrouped: return ungrouped
-            case .group(let id): return WindowGroups.catalogue.groups.first { $0.id == id }?.name ?? ungrouped
-        }
-    }
-
     @discardableResult
     private func addAction(_ title: String, _ action: Selector, _ payload: Any?, to menu: NSMenu) -> NSMenuItem {
         let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
@@ -179,6 +206,61 @@ final class WindowGroupControls: NSObject {
         item.representedObject = payload
         menu.addItem(item)
         return item
+    }
+
+    private final class GroupTab: NSButton {
+        let scope: WindowGroupScope
+        let name: String
+        private var selected = false
+        private var lastColor: NSColor?
+        private static let centeredTitle: NSParagraphStyle = {
+            let paragraph = NSMutableParagraphStyle()
+            paragraph.alignment = .center
+            paragraph.lineBreakMode = .byTruncatingTail
+            return paragraph
+        }()
+
+        init(_ scope: WindowGroupScope, title: String, target: AnyObject, action: Selector) {
+            self.scope = scope
+            name = title
+            super.init(frame: .zero)
+            self.title = title
+            self.target = target
+            self.action = action
+            isBordered = false
+            alignment = .center
+            cell?.lineBreakMode = .byTruncatingTail
+            toolTip = title
+            setAccessibilityRole(.radioButton)
+            setAccessibilityLabel(title)
+            setAccessibilityValue(0)
+        }
+
+        required init?(coder: NSCoder) { fatalError("Programmatic initialization only") }
+
+        override var acceptsFirstResponder: Bool { false }
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+        func update(selected: Bool, font: NSFont) {
+            let color = selected ? Appearance.fontColor : Appearance.fontColor.withAlphaComponent(0.62)
+            guard self.selected != selected || lastColor != color else { return }
+            self.selected = selected
+            lastColor = color
+            attributedTitle = NSAttributedString(string: name, attributes: [
+                .font: font, .foregroundColor: color, .paragraphStyle: Self.centeredTitle,
+            ])
+            setAccessibilityValue(selected ? 1 : 0)
+            needsDisplay = true
+        }
+
+        override func draw(_ dirtyRect: NSRect) {
+            super.draw(dirtyRect)
+            guard selected else { return }
+            let width = min(bounds.width, 22)
+            let line = NSRect(x: (bounds.width - width) / 2, y: isFlipped ? bounds.height - 2 : 0, width: width, height: 2)
+            NSColor.controlAccentColor.setFill()
+            NSBezierPath(roundedRect: line, xRadius: 1, yRadius: 1).fill()
+        }
     }
 
     private struct Move {

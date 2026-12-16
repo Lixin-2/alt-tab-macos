@@ -268,7 +268,9 @@
 /* Startup recovery */
 "Try again" = "Coba lagi";
 "Ungrouped Windows" = "Jendela tanpa grup";
-"Window Group · %@" = "Grup jendela · %@";
+"Window Groups" = "Grup jendela";
+"Previous card in group" = "Kartu sebelumnya dalam grup";
+"Next card in group" = "Kartu berikutnya dalam grup";
 "New Window Group…" = "Grup jendela baru…";
 "Rename Window Group…" = "Ubah nama grup jendela…";
 "Remove from Window Group" = "Keluarkan dari grup jendela";

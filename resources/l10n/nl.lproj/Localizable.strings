@@ -268,7 +268,9 @@
 /* Startup recovery */
 "Try again" = "Opnieuw proberen";
 "Ungrouped Windows" = "Vensters zonder groep";
-"Window Group · %@" = "Venstergroep · %@";
+"Window Groups" = "Venstergroepen";
+"Previous card in group" = "Vorige kaart in de groep";
+"Next card in group" = "Volgende kaart in de groep";
 "New Window Group…" = "Nieuwe venstergroep…";
 "Rename Window Group…" = "Naam van venstergroep wijzigen…";
 "Remove from Window Group" = "Uit venstergroep verwijderen";

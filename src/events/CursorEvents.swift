@@ -86,9 +86,9 @@ class CursorEvents {
         }
         if TilesView.hasMarkedText() || ContextMenuEvents.isMenuOpen { return Unmanaged.passUnretained(cgEvent) }
         let point = TilesPanel.shared.convertPoint(fromScreen: screenPoint)
-        let insideGroupPicker = isPointerInsideGroupPicker(point)
-        if insideGroupPicker || isPointerInsideSearchField(point) {
-            if insideGroupPicker { SwitcherSession.current?.forceDoNothingOnRelease = true }
+        let insideGroupTabs = isPointerInsideGroupTabs(point)
+        if insideGroupTabs || isPointerInsideSearchField(point) {
+            if insideGroupTabs { SwitcherSession.current?.forceDoNothingOnRelease = true }
             mouseDownInsideControl = true
             return Unmanaged.passUnretained(cgEvent)
         }
@@ -120,7 +120,7 @@ class CursorEvents {
         }
         if TilesView.hasMarkedText() || ContextMenuEvents.isMenuOpen { return Unmanaged.passUnretained(cgEvent) }
         let point = TilesPanel.shared.convertPoint(fromScreen: screenPoint)
-        if mouseDownInsideControl || isPointerInsideSearchField(point) || isPointerInsideGroupPicker(point) {
+        if mouseDownInsideControl || isPointerInsideSearchField(point) || isPointerInsideGroupTabs(point) {
             mouseDownInsideControl = false
             return Unmanaged.passUnretained(cgEvent)
         }
@@ -202,9 +202,9 @@ class CursorEvents {
         return searchField.bounds.contains(searchField.convert(point, from: nil))
     }
 
-    private static func isPointerInsideGroupPicker(_ point: CGPoint) -> Bool {
-        let picker = WindowGroupControls.shared.view
-        return picker.window === TilesPanel.shared && picker.bounds.contains(picker.convert(point, from: nil))
+    private static func isPointerInsideGroupTabs(_ point: CGPoint) -> Bool {
+        let tabs = WindowGroupControls.shared.view
+        return tabs.window === TilesPanel.shared && tabs.bounds.contains(tabs.convert(point, from: nil))
     }
 
 }

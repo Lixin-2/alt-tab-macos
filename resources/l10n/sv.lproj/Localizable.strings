@@ -268,7 +268,9 @@
 /* Startup recovery */
 "Try again" = "Försök igen";
 "Ungrouped Windows" = "Ogrupperade fönster";
-"Window Group · %@" = "Fönstergrupp · %@";
+"Window Groups" = "Fönstergrupper";
+"Previous card in group" = "Föregående kort i gruppen";
+"Next card in group" = "Nästa kort i gruppen";
 "New Window Group…" = "Ny fönstergrupp…";
 "Rename Window Group…" = "Byt namn på fönstergrupp…";
 "Remove from Window Group" = "Ta bort från fönstergrupp";

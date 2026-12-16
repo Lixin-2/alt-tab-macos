@@ -268,7 +268,9 @@
 /* Startup recovery */
 "Try again" = "Try again";
 "Ungrouped Windows" = "Ungrouped Windows";
-"Window Group · %@" = "Window Group · %@";
+"Window Groups" = "Window Groups";
+"Previous card in group" = "Previous card in group";
+"Next card in group" = "Next card in group";
 "New Window Group…" = "New Window Group…";
 "Rename Window Group…" = "Rename Window Group…";
 "Remove from Window Group" = "Remove from Window Group";

@@ -268,7 +268,9 @@
 /* Startup recovery */
 "Try again" = "Thử lại";
 "Ungrouped Windows" = "Cửa sổ chưa phân nhóm";
-"Window Group · %@" = "Nhóm cửa sổ · %@";
+"Window Groups" = "Nhóm cửa sổ";
+"Previous card in group" = "Thẻ trước trong nhóm";
+"Next card in group" = "Thẻ tiếp theo trong nhóm";
 "New Window Group…" = "Nhóm cửa sổ mới…";
 "Rename Window Group…" = "Đổi tên nhóm cửa sổ…";
 "Remove from Window Group" = "Xóa khỏi nhóm cửa sổ";

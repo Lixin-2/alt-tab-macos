@@ -837,6 +837,33 @@ final class KeyboardEventsUtilsTests: XCTestCase {
         XCTAssertEqual(ControlsTab.shortcutsActionsTriggered, ["cancelShortcut"])
     }
 
+    func testGroupCardShortcutsAreConsumedOnlyByAPresentedGroupedSwitcher() throws {
+        resetState()
+        defer { resetState() }
+        let shortcuts = try WindowGroupCardShortcut.allCases.map { action in
+            ATShortcut(try XCTUnwrap(Shortcut(keyEquivalent: action.keyEquivalent)), action.rawValue, .local, .down)
+        }
+        shortcuts.forEach { ControlsTab.shortcuts[$0.id] = $0 }
+        defer { shortcuts.forEach { ControlsTab.shortcuts.removeValue(forKey: $0.id) } }
+        ModifierFlags.current = [.option]
+        func press(_ shortcut: ATShortcut) -> Bool {
+            handleKeyboardEvent(nil, nil, shortcut.shortcut.carbonKeyCode, [.option], false)
+        }
+        XCTAssertFalse(press(shortcuts[0]))
+        let session = SwitcherSession()
+        SwitcherSession.current = session
+        session.gridIsPresented = true
+        XCTAssertFalse(press(shortcuts[0]))
+        session.gridIsPresented = false
+        session.windowGroupScope = .ungrouped
+        XCTAssertFalse(press(shortcuts[0]))
+        session.gridIsPresented = true
+        XCTAssertTrue(press(shortcuts[0]))
+        XCTAssertTrue(press(shortcuts[1]))
+        XCTAssertEqual(ControlsTab.shortcutsActionsTriggered, shortcuts.map(\.id))
+        XCTAssertEqual(session.windowGroupScope, .ungrouped)
+    }
+
     func testEscapeDoesNothingWhenSwitcherIsClosed() throws {
         resetState()
         SwitcherSession.current = nil

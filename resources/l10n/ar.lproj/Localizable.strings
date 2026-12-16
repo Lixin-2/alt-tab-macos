@@ -268,7 +268,9 @@
 /* Startup recovery */
 "Try again" = "المحاولة مرة أخرى";
 "Ungrouped Windows" = "النوافذ غير المجمّعة";
-"Window Group · %@" = "مجموعة النوافذ · %@";
+"Window Groups" = "مجموعات النوافذ";
+"Previous card in group" = "البطاقة السابقة في المجموعة";
+"Next card in group" = "البطاقة التالية في المجموعة";
 "New Window Group…" = "مجموعة نوافذ جديدة…";
 "Rename Window Group…" = "إعادة تسمية مجموعة النوافذ…";
 "Remove from Window Group" = "إزالة من مجموعة النوافذ";

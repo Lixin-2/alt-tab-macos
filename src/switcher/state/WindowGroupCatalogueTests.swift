@@ -18,6 +18,14 @@ final class WindowGroupCatalogueTests: XCTestCase {
         XCTAssertEqual(catalogue.scope(after: .previous), .group(first))
     }
 
+    func testCardShortcutsRequireAPresentedGroupedSwitcher() {
+        XCTAssertFalse(WindowGroupCardShortcut.isAvailable(in: nil, gridIsPresented: false))
+        XCTAssertFalse(WindowGroupCardShortcut.isAvailable(in: nil, gridIsPresented: true))
+        XCTAssertFalse(WindowGroupCardShortcut.isAvailable(in: .ungrouped, gridIsPresented: false))
+        XCTAssertTrue(WindowGroupCardShortcut.isAvailable(in: .ungrouped, gridIsPresented: true))
+        XCTAssertTrue(WindowGroupCardShortcut.isAvailable(in: .group(UUID()), gridIsPresented: true))
+    }
+
     func testLegacyAllWindowsScopeRestoresAsUngrouped() throws {
         let data = Data(#"{"groups":[],"scope":{"all":{}},"assignments":[]}"#.utf8)
         let restored = try JSONDecoder().decode(WindowGroupCatalogue.self, from: data)

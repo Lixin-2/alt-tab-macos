@@ -72,6 +72,9 @@ class ATShortcut {
         }
         if scope == .local {
             if let session, index == nil || index == session.shortcutIndex {
+                if WindowGroupCardShortcut(rawValue: id) != nil {
+                    return WindowGroupCardShortcut.isAvailable(in: session.windowGroupScope, gridIsPresented: session.gridIsPresented)
+                }
                 return true
             }
         }

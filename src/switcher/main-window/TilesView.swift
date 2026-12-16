@@ -247,8 +247,8 @@ class TilesView {
         (searchField.currentEditor() as? NSTextView)?.hasMarkedText() == true
     }
 
-    /// While editing the search field, any when-active shortcut (close / minimize / quit / fullscreen /
-    /// hide / focus / cancel / search) can be triggered by re-pressing the hold modifiers (e.g.
+    /// While editing the search field, a when-active shortcut can be triggered by re-pressing
+    /// the hold modifiers (e.g.
     /// Cmd+Option+W); a bare printable key still types into the field. `Preferences.staticShortcutKeys`
     /// is the single source of truth for the set. See `SearchModeResolver.editingShortcutMatch`.
     private static func matchesAnyWhenActiveShortcut(_ event: NSEvent, _ isPrintable: Bool) -> Bool {
@@ -256,7 +256,9 @@ class TilesView {
     }
 
     private static func matchesShortcut(_ event: NSEvent, _ shortcutId: String, _ isPrintable: Bool) -> Bool {
-        guard let shortcut = ControlsTab.shortcuts[shortcutId]?.shortcut else { return false }
+        guard let entry = ControlsTab.shortcuts[shortcutId],
+              WindowGroupCardShortcut(rawValue: shortcutId) == nil || entry.shouldTrigger() else { return false }
+        let shortcut = entry.shortcut
         if shortcut.keyCode == .none || shortcut.carbonKeyCode != UInt32(event.keyCode) { return false }
         let shortcutIndex = SwitcherSession.current?.shortcutIndex ?? 0
         let holdModifiers = ControlsTab.shortcuts[Preferences.indexToName("holdShortcut", shortcutIndex)]?.shortcut.carbonModifierFlags.cleaned() ?? 0
@@ -598,12 +600,12 @@ class TilesView {
         let searchBottomPadding = CGFloat(10)
         let searchReservedHeight = searchMode == .off ? 0 : searchBarHeight + searchBottomPadding
         let windowGroupReservedHeight = windowGroupReservedHeight
-        let showsGroupPicker = windowGroupReservedHeight > 0
+        let showsGroupTabs = windowGroupReservedHeight > 0
         let heightMax = max(0, TilesPanel.maxThumbnailsHeight() - searchReservedHeight - windowGroupReservedHeight)
         TilesView.thumbnailsWidth = plan.viewportWidth
         TilesView.thumbnailsHeight = min(maxY, heightMax)
         let appIconsBottomViewportPadding = appIconsBottomViewportPadding(maxY, heightMax, labelHeight)
-        let minimumControlWidth = showsGroupPicker ? min(widthMax, WindowGroupControls.minimumWidth) : 0
+        let minimumControlWidth = showsGroupTabs ? min(widthMax, WindowGroupControls.minimumWidth) : 0
         let controlWidth = max(TilesView.thumbnailsWidth, minimumControlWidth)
         let frameWidth = controlWidth + Appearance.windowPadding * 2
         var frameHeight = TilesView.thumbnailsHeight + Appearance.windowPadding * 2 + searchReservedHeight + windowGroupReservedHeight
@@ -623,12 +625,12 @@ class TilesView {
         scrollView.frame.size = NSSize(width: TilesView.thumbnailsWidth, height: scrollHeight)
         scrollView.frame.origin = CGPoint(x: originX, y: originY + appIconsBottomViewportPadding * 2)
         scrollView.contentView.frame.size = scrollView.frame.size
-        layoutGroupPicker(in: host, availableWidth: controlWidth, visible: showsGroupPicker)
+        layoutGroupTabs(in: host, availableWidth: controlWidth, visible: showsGroupTabs)
         if searchMode != .off {
             if searchField.superview !== host {
                 host.addSubview(searchField)
             }
-            let searchWidth = min(showsGroupPicker ? controlWidth : widthMax, 320)
+            let searchWidth = min(showsGroupTabs ? controlWidth : widthMax, 320)
             searchField.frame.size = NSSize(width: searchWidth, height: searchBarHeight)
             let searchX = (frameWidth - searchWidth) * 0.5
             searchField.frame.origin = CGPoint(x: searchX,
@@ -651,17 +653,15 @@ class TilesView {
         }
     }
 
-    private static func layoutGroupPicker(in host: NSView, availableWidth: CGFloat, visible: Bool) {
+    private static func layoutGroupTabs(in host: NSView, availableWidth: CGFloat, visible: Bool) {
         let groupControls = WindowGroupControls.shared
-        let picker = groupControls.view
-        guard visible else { picker.removeFromSuperview(); return }
-        groupControls.prepare()
-        if picker.superview !== host { host.addSubview(picker) }
-        let width = min(availableWidth, 260)
+        let tabs = groupControls.view
+        guard visible else { tabs.removeFromSuperview(); return }
+        if tabs.superview !== host { host.addSubview(tabs) }
         let padding = Appearance.windowPadding
-        let x = App.shared.userInterfaceLayoutDirection == .leftToRight ? padding : host.frame.width - padding - width
-        picker.frame = CGRect(x: x, y: host.frame.height - padding - WindowGroupControls.height,
-                              width: width, height: WindowGroupControls.height)
+        tabs.frame = CGRect(x: padding, y: host.frame.height - padding - WindowGroupControls.height,
+                            width: availableWidth, height: WindowGroupControls.height)
+        groupControls.prepare()
     }
 
     private static var cachedSearchBarHeight: CGFloat?

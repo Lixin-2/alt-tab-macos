@@ -48,10 +48,7 @@ class ControlsTab {
     private static var shortcutEditorWidth: CGFloat { SettingsWindow.contentWidth - shortcutSidebarWidth - 1 }
     static var shortcutEditorContentWidth: CGFloat { shortcutEditorWidth - shortcutEditorRightPadding }
     private static let gestureSelectionIndex = -1
-    private static let staticManagedShortcutPreferences = [
-        "focusWindowShortcut", "previousWindowShortcut", "cancelShortcut", "searchShortcut",
-        "closeWindowShortcut", "minDeminWindowShortcut", "toggleFullscreenWindowShortcut", "quitAppShortcut", "hideShowAppShortcut",
-    ]
+    private static let staticManagedShortcutPreferences = Preferences.staticShortcutKeys
     /// Canonical id → localized label for the always-active ("when active") shortcuts. Single source
     /// of truth: `ShortcutsWhenActiveSheet` reads its row titles from here, and `conflictLabel(_:)`
     /// uses it to name a conflicting shortcut without needing its (possibly-unbuilt) sheet control.
@@ -60,6 +57,8 @@ class ControlsTab {
         "previousWindowShortcut": NSLocalizedString("Select previous window", comment: ""),
         "cancelShortcut": NSLocalizedString("Cancel", comment: ""),
         "searchShortcut": NSLocalizedString("Search", comment: ""),
+        WindowGroupCardShortcut.previous.rawValue: NSLocalizedString("Previous card in group", comment: ""),
+        WindowGroupCardShortcut.next.rawValue: NSLocalizedString("Next card in group", comment: ""),
         "closeWindowShortcut": NSLocalizedString("Close window", comment: ""),
         "minDeminWindowShortcut": NSLocalizedString("Minimize/Deminimize window", comment: ""),
         "toggleFullscreenWindowShortcut": NSLocalizedString("Fullscreen/Defullscreen window", comment: ""),
@@ -108,9 +107,15 @@ class ControlsTab {
 
     static func initializePreferencesDependentState() {
         applyActiveShortcutPreferences()
-        staticManagedShortcutPreferences.forEach { applyShortcutPreference($0) }
+        staticManagedShortcutPreferences.filter { WindowGroupCardShortcut(rawValue: $0) == nil }.forEach { applyShortcutPreference($0) }
         applyArrowKeysPreferenceWithoutDialogs()
         applyVimKeysPreferenceWithoutDialogs()
+        for shortcut in WindowGroupCardShortcut.allCases {
+            let key = shortcut.rawValue
+            guard let candidate = Preferences.shortcut(key),
+                  CustomRecorderControlTestable.isShortcutAcceptable(key, candidate) == .accepted else { continue }
+            applyShortcutPreference(key)
+        }
     }
 
     static func initTab() -> NSView {
