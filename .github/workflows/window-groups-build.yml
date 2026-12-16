@@ -9,38 +9,56 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: xcode-27
-    timeout-minutes: 30
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - name: Report runner and SDK
+        run: |
+          sw_vers
+          uname -m
+          xcode-select -p
+          xcodebuild -version
+          xcrun --sdk macosx --show-sdk-version
       - name: Validate resources
         run: |
           python3 scripts/l10n/validate_localizations.py
           python3 scripts/assets/compile_illustrations.py --check
+          python3 scripts/assets/test_compile_illustrations.py
       - name: Build AltTab
         run: |
-          xcodebuild -version
           xcodebuild -project alt-tab-macos.xcodeproj -scheme Release -configuration Release \
-            -derivedDataPath DerivedData build \
+            -derivedDataPath DerivedData -resultBundlePath Build.xcresult build \
             CURRENT_PROJECT_VERSION=11.11.0 APPCENTER_SECRET= \
             CODE_SIGN_IDENTITY=- OTHER_CODE_SIGN_FLAGS=--timestamp=none ENABLE_HARDENED_RUNTIME=NO
-      - name: Package the app
+      - name: Run unit tests
+        run: |
+          xcodebuild test -project alt-tab-macos.xcodeproj -scheme Test -configuration Release \
+            -derivedDataPath DerivedData -resultBundlePath Tests.xcresult
+      - name: Package and verify the app
         run: |
           app="DerivedData/Build/Products/Release/AltTab.app"
+          test -d "$app"
           codesign --verify --deep --strict "$app"
           ditto -c -k --keepParent "$app" AltTab-Window-Groups.zip
+          unzip -tq AltTab-Window-Groups.zip
       - uses: actions/upload-artifact@v7
         with:
           path: AltTab-Window-Groups.zip
           archive: false
           if-no-files-found: error
-      - name: Run unit tests
-        run: |
-          xcodebuild test -project alt-tab-macos.xcodeproj -scheme Test -configuration Release \
-            -derivedDataPath DerivedData
+      - name: Upload Xcode results for failed jobs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: AltTab-Xcode-Diagnostics
+          path: "*.xcresult"
+          if-no-files-found: ignore
