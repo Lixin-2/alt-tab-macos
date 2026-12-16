@@ -46,14 +46,17 @@ def validate():
     declared = set(strings(updater).get('CFBundleLocalizations', []))
     if declared != languages:
         errors.append(f'Updater: missing languages {sorted(languages - declared)}; extra {sorted(declared - languages)}')
-    if set(strings(app / 'Localizable.strings')) != extracted_keys():
-        errors.append('Localizable: extracted source is stale; run scripts/l10n/extract_l10n_strings.sh')
+    catalog_keys = set(strings(app / 'Localizable.strings'))
+    source_keys = extracted_keys()
+    if catalog_keys != source_keys:
+        errors.append(f'Localizable: extracted source is stale; missing {sorted(source_keys - catalog_keys)}; '
+                      f'extra {sorted(catalog_keys - source_keys)}; run scripts/l10n/extract_l10n_strings.sh')
     for folder, table in tables:
         actual = {p.stem for p in folder.glob('*.lproj')}
         if actual != languages:
             errors.append(f'{table}: missing languages {sorted(languages - actual)}; extra {sorted(actual - languages)}')
         source = strings(folder / f'en.lproj/{table}.strings')
-        if table == 'Localizable' and set(source) != set(strings(app / 'Localizable.strings')):
+        if table == 'Localizable' and set(source) != catalog_keys:
             errors.append('Localizable: English catalog differs from the extracted source')
         for language in sorted(actual):
             target = strings(folder / f'{language}.lproj/{table}.strings')
