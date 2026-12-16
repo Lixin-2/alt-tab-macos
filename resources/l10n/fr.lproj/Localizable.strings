@@ -296,3 +296,12 @@
 "Group Mode" = "Mode groupé";
 "Normal Mode" = "Mode normal";
 "Window Switcher Mode" = "Mode du sélecteur de fenêtres";
+
+"Edit Rule…" = "Modifier la règle…";
+"Title contains “%@”" = "Le titre contient « %@ »";
+"Edit Automatic Grouping Rule" = "Modifier la règle de regroupement automatique";
+"Windows whose title contains this text join this group automatically. Manual moves take priority. Leave blank to turn the rule off." = "Les fenêtres dont le titre contient ce texte rejoignent automatiquement ce groupe. Les déplacements manuels sont prioritaires. Laissez le champ vide pour désactiver la règle.";
+"Add Windows…" = "Ajouter des fenêtres…";
+"Include selected window" = "Inclure la fenêtre sélectionnée";
+"Add" = "Ajouter";
+"Selected windows will move here from their previous groups." = "Les fenêtres sélectionnées seront déplacées ici depuis leurs groupes précédents.";

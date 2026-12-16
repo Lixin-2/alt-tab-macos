@@ -807,3 +807,12 @@
 "Group Mode" = "Group Mode";
 "Normal Mode" = "Normal Mode";
 "Window Switcher Mode" = "Window Switcher Mode";
+
+"Edit Rule…" = "Edit Rule…";
+"Title contains “%@”" = "Title contains “%@”";
+"Edit Automatic Grouping Rule" = "Edit Automatic Grouping Rule";
+"Windows whose title contains this text join this group automatically. Manual moves take priority. Leave blank to turn the rule off." = "Windows whose title contains this text join this group automatically. Manual moves take priority. Leave blank to turn the rule off.";
+"Add Windows…" = "Add Windows…";
+"Include selected window" = "Include selected window";
+"Add" = "Add";
+"Selected windows will move here from their previous groups." = "Selected windows will move here from their previous groups.";

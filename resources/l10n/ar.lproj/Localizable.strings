@@ -296,3 +296,12 @@
 "Group Mode" = "وضع المجموعات";
 "Normal Mode" = "الوضع العادي";
 "Window Switcher Mode" = "وضع مبدّل النوافذ";
+
+"Edit Rule…" = "تعديل القاعدة…";
+"Title contains “%@”" = "العنوان يحتوي على «%@»";
+"Edit Automatic Grouping Rule" = "تعديل قاعدة التجميع التلقائي";
+"Windows whose title contains this text join this group automatically. Manual moves take priority. Leave blank to turn the rule off." = "تنضم النوافذ التي تحتوي عناوينها على هذا النص إلى هذه المجموعة تلقائيًا. للنقل اليدوي الأولوية. اترك الحقل فارغًا لإيقاف القاعدة.";
+"Add Windows…" = "إضافة نوافذ…";
+"Include selected window" = "تضمين النافذة المحددة";
+"Add" = "إضافة";
+"Selected windows will move here from their previous groups." = "ستنتقل النوافذ المحددة من مجموعاتها السابقة إلى هنا.";

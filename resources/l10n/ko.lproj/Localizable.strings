@@ -296,3 +296,12 @@
 "Group Mode" = "그룹 모드";
 "Normal Mode" = "일반 모드";
 "Window Switcher Mode" = "윈도우 전환 모드";
+
+"Edit Rule…" = "규칙 편집…";
+"Title contains “%@”" = "제목에 ‘%@’ 포함";
+"Edit Automatic Grouping Rule" = "자동 그룹화 규칙 편집";
+"Windows whose title contains this text join this group automatically. Manual moves take priority. Leave blank to turn the rule off." = "제목에 이 텍스트가 포함된 윈도우는 이 그룹에 자동으로 추가됩니다. 수동 이동이 우선합니다. 비워 두면 규칙이 꺼집니다.";
+"Add Windows…" = "윈도우 추가…";
+"Include selected window" = "선택한 윈도우 포함";
+"Add" = "추가";
+"Selected windows will move here from their previous groups." = "선택한 윈도우가 기존 그룹에서 이 그룹으로 이동합니다.";

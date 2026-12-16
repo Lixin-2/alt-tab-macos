@@ -296,3 +296,12 @@
 "Group Mode" = "Mode grup";
 "Normal Mode" = "Mode normal";
 "Window Switcher Mode" = "Mode pengalih jendela";
+
+"Edit Rule…" = "Edit Aturan…";
+"Title contains “%@”" = "Judul berisi “%@”";
+"Edit Automatic Grouping Rule" = "Edit Aturan Pengelompokan Otomatis";
+"Windows whose title contains this text join this group automatically. Manual moves take priority. Leave blank to turn the rule off." = "Jendela dengan judul yang berisi teks ini otomatis bergabung ke grup ini. Pemindahan manual lebih diutamakan. Kosongkan untuk menonaktifkan aturan.";
+"Add Windows…" = "Tambahkan Jendela…";
+"Include selected window" = "Sertakan jendela terpilih";
+"Add" = "Tambahkan";
+"Selected windows will move here from their previous groups." = "Jendela terpilih akan dipindahkan ke sini dari grup sebelumnya.";

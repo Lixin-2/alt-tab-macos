@@ -296,3 +296,12 @@
 "Group Mode" = "Grup modu";
 "Normal Mode" = "Normal mod";
 "Window Switcher Mode" = "Pencere değiştirici modu";
+
+"Edit Rule…" = "Kuralı Düzenle…";
+"Title contains “%@”" = "Başlık “%@” içeriyor";
+"Edit Automatic Grouping Rule" = "Otomatik Gruplandırma Kuralını Düzenle";
+"Windows whose title contains this text join this group automatically. Manual moves take priority. Leave blank to turn the rule off." = "Başlığında bu metin bulunan pencereler bu gruba otomatik olarak katılır. Elle yapılan taşımalar önceliklidir. Kuralı kapatmak için boş bırakın.";
+"Add Windows…" = "Pencere Ekle…";
+"Include selected window" = "Seçili pencereyi dahil et";
+"Add" = "Ekle";
+"Selected windows will move here from their previous groups." = "Seçili pencereler önceki gruplarından buraya taşınır.";

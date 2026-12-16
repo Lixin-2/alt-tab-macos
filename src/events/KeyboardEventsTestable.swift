@@ -122,6 +122,10 @@ func handleKeyboardEvent(_ globalId: Int?, _ shortcutState: ShortcutState?, _ ke
                          _ modifiers: NSEvent.ModifierFlags?, _ isARepeat: Bool, _ event: NSEvent? = nil,
                          _ recordedPress: @autoclosure () -> ModifierReleaseLog.SwitchPress? = nil, timestamp physicalTimestamp: UInt64? = nil,
                          modifier: ModifierReleaseLog.ModifierChange? = nil) -> Bool {
+    if SwitcherSession.current?.isManagingWindowGroups == true {
+        _ = recordedPress()
+        return false
+    }
     let timestamp = keyCode != nil && SwitcherSession.isActive ? (physicalTimestamp ?? event?.cgEvent?.timestamp) : nil
     var delivery = ModifierReleaseLog.LocalDelivery.ordinary
     if let keyCode, let modifiers, let timestamp {

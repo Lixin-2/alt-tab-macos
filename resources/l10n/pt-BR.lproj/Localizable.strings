@@ -296,3 +296,12 @@
 "Group Mode" = "Modo de grupos";
 "Normal Mode" = "Modo normal";
 "Window Switcher Mode" = "Modo do seletor de janelas";
+
+"Edit Rule…" = "Editar regra…";
+"Title contains “%@”" = "O título contém “%@”";
+"Edit Automatic Grouping Rule" = "Editar regra de agrupamento automático";
+"Windows whose title contains this text join this group automatically. Manual moves take priority. Leave blank to turn the rule off." = "Janelas cujo título contém este texto entram automaticamente neste grupo. Movimentações manuais têm prioridade. Deixe em branco para desativar a regra.";
+"Add Windows…" = "Adicionar janelas…";
+"Include selected window" = "Incluir a janela selecionada";
+"Add" = "Adicionar";
+"Selected windows will move here from their previous groups." = "As janelas selecionadas serão movidas dos grupos anteriores para cá.";

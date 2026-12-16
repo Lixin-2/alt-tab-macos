@@ -296,3 +296,12 @@
 "Group Mode" = "Режим групп";
 "Normal Mode" = "Обычный режим";
 "Window Switcher Mode" = "Режим переключателя окон";
+
+"Edit Rule…" = "Изменить правило…";
+"Title contains “%@”" = "Заголовок содержит «%@»";
+"Edit Automatic Grouping Rule" = "Изменить правило автоматической группировки";
+"Windows whose title contains this text join this group automatically. Manual moves take priority. Leave blank to turn the rule off." = "Окна, в заголовке которых есть этот текст, автоматически добавляются в эту группу. Перемещение вручную имеет приоритет. Оставьте поле пустым, чтобы отключить правило.";
+"Add Windows…" = "Добавить окна…";
+"Include selected window" = "Включить выбранное окно";
+"Add" = "Добавить";
+"Selected windows will move here from their previous groups." = "Выбранные окна будут перемещены сюда из предыдущих групп.";

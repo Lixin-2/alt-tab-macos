@@ -296,3 +296,12 @@
 "Group Mode" = "群組模式";
 "Normal Mode" = "普通模式";
 "Window Switcher Mode" = "視窗切換模式";
+
+"Edit Rule…" = "編輯規則…";
+"Title contains “%@”" = "標題包含「%@」";
+"Edit Automatic Grouping Rule" = "編輯自動分組規則";
+"Windows whose title contains this text join this group automatically. Manual moves take priority. Leave blank to turn the rule off." = "視窗標題包含這段文字時會自動加入此組。手動分組優先。留空可關閉規則。";
+"Add Windows…" = "加入視窗…";
+"Include selected window" = "將目前選取的視窗加入新群組";
+"Add" = "加入";
+"Selected windows will move here from their previous groups." = "選取的視窗會由原本的群組移到此處。";

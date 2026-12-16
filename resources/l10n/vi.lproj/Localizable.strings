@@ -296,3 +296,12 @@
 "Group Mode" = "Chế độ nhóm";
 "Normal Mode" = "Chế độ thông thường";
 "Window Switcher Mode" = "Chế độ chuyển cửa sổ";
+
+"Edit Rule…" = "Sửa quy tắc…";
+"Title contains “%@”" = "Tiêu đề chứa “%@”";
+"Edit Automatic Grouping Rule" = "Sửa quy tắc tự động gom nhóm";
+"Windows whose title contains this text join this group automatically. Manual moves take priority. Leave blank to turn the rule off." = "Cửa sổ có tiêu đề chứa văn bản này sẽ tự động vào nhóm này. Việc di chuyển thủ công được ưu tiên. Để trống để tắt quy tắc.";
+"Add Windows…" = "Thêm cửa sổ…";
+"Include selected window" = "Bao gồm cửa sổ đang chọn";
+"Add" = "Thêm";
+"Selected windows will move here from their previous groups." = "Các cửa sổ được chọn sẽ chuyển từ nhóm trước đó sang đây.";

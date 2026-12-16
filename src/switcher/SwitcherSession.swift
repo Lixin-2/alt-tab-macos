@@ -21,6 +21,7 @@ final class SwitcherSession {
         didSet { if oldValue != shortcutIndex && Self.current === self { ModifierReleaseLog.trackWindowCommands(in: self) } }
     }
     var windowGroupScope: WindowGroupScope?
+    var isManagingWindowGroups = false
     let searchDiscovery = SearchDiscoveryPolicy.Opportunity()
     var isFirstSummon: Bool = true
     var forceDoNothingOnRelease: Bool = false {

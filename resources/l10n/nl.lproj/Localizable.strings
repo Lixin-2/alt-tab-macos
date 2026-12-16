@@ -296,3 +296,12 @@
 "Group Mode" = "Groepsmodus";
 "Normal Mode" = "Normale modus";
 "Window Switcher Mode" = "Modus van de vensterkiezer";
+
+"Edit Rule…" = "Regel bewerken…";
+"Title contains “%@”" = "Titel bevat ‘%@’";
+"Edit Automatic Grouping Rule" = "Regel voor automatisch groeperen bewerken";
+"Windows whose title contains this text join this group automatically. Manual moves take priority. Leave blank to turn the rule off." = "Vensters waarvan de titel deze tekst bevat, worden automatisch aan deze groep toegevoegd. Handmatig verplaatsen heeft voorrang. Laat leeg om de regel uit te schakelen.";
+"Add Windows…" = "Vensters toevoegen…";
+"Include selected window" = "Geselecteerd venster opnemen";
+"Add" = "Toevoegen";
+"Selected windows will move here from their previous groups." = "Geselecteerde vensters worden uit hun vorige groepen hierheen verplaatst.";

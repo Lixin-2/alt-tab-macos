@@ -81,6 +81,9 @@ class App: AppCenterApplication {
         session.repaints.cancel()
         DismissalInput.begin()
         SwitcherSession.current = nil
+        if session.isManagingWindowGroups, let sheet = TilesPanel.shared.attachedSheet {
+            TilesPanel.shared.endSheet(sheet, returnCode: .abort)
+        }
         // The badge read only runs while a session is open, so once this one closes its quiet period has no
         // next call left to throttle: all it can still do is delay the FIRST read of the next session by up
         // to a second. An app that cleared its badge in between was drawn with the badge it had cleared for
@@ -130,7 +133,7 @@ class App: AppCenterApplication {
     }
 
     static func focusTarget() {
-        guard SwitcherSession.isActive else { return } // already hidden
+        guard let session = SwitcherSession.current, !session.isManagingWindowGroups else { return }
         if Preferences.mouseHoverEnabled { CursorEvents.applyPendingHover() }
         let selectedWindow = Windows.selectedWindow()
         #if DEBUG
@@ -264,6 +267,7 @@ class App: AppCenterApplication {
     }
 
     static func cycleSelection(_ direction: Direction, allowWrap: Bool = true) {
+        guard SwitcherSession.current?.isManagingWindowGroups != true else { return }
         SwitcherSession.current?.searchDiscovery.lastNavigationAt = ProcessInfo.processInfo.systemUptime
         if direction == .up || direction == .down {
             Windows.navigateVertically(down: direction == .down, allowWrap: allowWrap)
@@ -284,7 +288,7 @@ class App: AppCenterApplication {
             cycleSelection(step == .next ? .leading : .trailing)
             return
         }
-        guard session.gridIsPresented else { return }
+        guard session.gridIsPresented, !session.isManagingWindowGroups else { return }
         session.searchDiscovery.lastNavigationAt = ProcessInfo.processInfo.systemUptime
         WindowGroups.select(WindowGroups.catalogue.scope(after: step))
         CursorEvents.resetDeadzone()
@@ -313,6 +317,7 @@ class App: AppCenterApplication {
                                               immediately: Bool = false) {
         WindowThumbnails.refreshAsync(windowsToScreenshot, .refreshUiAfterExternalEvent, windowRemoved: windowRemoved)
         guard let session = SwitcherSession.current else { return }
+        if session.isManagingWindowGroups { session.catalogueNeedsRefresh = true; return }
         session.catalogueNeedsRefresh = !immediately
         if immediately {
             // Attention changes the default destination. A release can be next in the input queue.
@@ -323,9 +328,9 @@ class App: AppCenterApplication {
     }
 
     static func requestPresentation(_ work: RepaintCoalescer.Work, for session: SwitcherSession, urgent: Bool = false) {
-        guard session.gridIsPresented, SwitcherSession.current === session else { return }
+        guard session.gridIsPresented, SwitcherSession.current === session, !session.isManagingWindowGroups else { return }
         session.repaints.request(work, urgent: urgent) { [weak session] work in
-            guard let session, SwitcherSession.current === session, session.gridIsPresented else { return }
+            guard let session, SwitcherSession.current === session, session.gridIsPresented, !session.isManagingWindowGroups else { return }
             switch work {
             case .selection: presentSelection(session)
             case .layout:
@@ -345,12 +350,14 @@ class App: AppCenterApplication {
 
     static func refreshUiAfterSearchChange() {
         guard let session = SwitcherSession.current else { return }
+        if session.isManagingWindowGroups { session.catalogueNeedsRefresh = true; return }
         Windows.updateSelectedWindow()
         if session.gridIsPresented { refreshUi(true, reconcileSelection: false) }
     }
 
     static func refreshUiAfterWindowGroupChange() {
         guard let session = SwitcherSession.current else { return }
+        if session.isManagingWindowGroups { session.catalogueNeedsRefresh = true; return }
         session.clearHover()
         session.representativeByPid.removeAll()
         session.catalogueNeedsRefresh = false
@@ -382,7 +389,7 @@ class App: AppCenterApplication {
     }
 
     static func showUiOrCycleSelection(_ shortcutIndex: Int, _ forceDoNothingOnRelease_: Bool, _ pressedAt: DispatchTime? = nil, fromKeyboard: Bool = false) {
-        guard !StartupRecovery.isRecovering, !WindowGroupControls.isShowingManagementPrompt else { return }
+        guard !StartupRecovery.isRecovering, SwitcherSession.current?.isManagingWindowGroups != true else { return }
         MainThreadStall.step()
         if !SwitcherSession.isActive { DismissalInput.cancel() }
         OnboardingPopover.switcherWasSummoned()

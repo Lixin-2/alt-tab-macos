@@ -227,7 +227,7 @@ extension TilesPanel: NSWindowDelegate {
         // dispatching to the main queue is necessary to introduce a delay in scheduling the makeKey; otherwise it is ignored
         DispatchQueue.main.async { [weak session = SwitcherSession.current] in
             if let current = SwitcherSession.current {
-                guard session === current, current.gridIsPresented else { return }
+                guard session === current, current.gridIsPresented, !current.isManagingWindowGroups else { return }
                 if !self.isKeyWindow { self.makeKeyAndOrderFront(nil) }
             } else {
                 MainMenu.toggle(true)

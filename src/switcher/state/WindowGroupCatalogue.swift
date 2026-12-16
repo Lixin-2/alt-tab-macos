@@ -9,6 +9,7 @@ struct WindowGroupMember: Codable, Hashable {
 struct WindowGroup: Codable, Equatable {
     let id: UUID
     var name: String
+    var titleContains: String? = nil
 }
 
 enum WindowGroupScope: Codable, Equatable {
@@ -37,9 +38,10 @@ struct WindowGroupCatalogue: Codable {
     private(set) var groups = [WindowGroup]()
     private var savedScope: WindowGroupScope = .ungrouped
     private var assignments = [WindowGroupMember: UUID]()
+    private var ungroupedOverrides: Set<WindowGroupMember>?
 
     private enum CodingKeys: String, CodingKey {
-        case groups, assignments
+        case groups, assignments, ungroupedOverrides
         case savedScope = "scope"
     }
 
@@ -54,15 +56,20 @@ struct WindowGroupCatalogue: Codable {
         return scopes[(index + offset + scopes.count) % scopes.count]
     }
 
-    func group(of window: WindowGroupMember?) -> UUID? {
-        window.flatMap { assignments[$0] }
+    func group(of window: WindowGroupMember?, title: String = "") -> UUID? {
+        guard let window else { return nil }
+        if let manual = assignments[window] { return manual }
+        guard ungroupedOverrides?.contains(window) != true, !title.isEmpty else { return nil }
+        return groups.first { group in
+            group.titleContains.map { title.localizedCaseInsensitiveContains($0) } ?? false
+        }?.id
     }
 
-    func allows(_ window: WindowGroupMember?, in scope: WindowGroupScope) -> Bool {
+    func allows(_ window: WindowGroupMember?, in scope: WindowGroupScope, title: String = "") -> Bool {
         switch scope {
             case .all: return true
-            case .ungrouped: return group(of: window) == nil
-            case .group(let id): return group(of: window) == id
+            case .ungrouped: return group(of: window, title: title) == nil
+            case .group(let id): return group(of: window, title: title) == id
         }
     }
 
@@ -86,9 +93,19 @@ struct WindowGroupCatalogue: Codable {
         return true
     }
 
-    mutating func remove(_ id: UUID) -> Bool {
+    mutating func setTitleRule(_ id: UUID, _ titleContains: String?) -> Bool {
+        guard let index = groups.firstIndex(where: { $0.id == id }) else { return false }
+        let text = titleContains?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !text.contains(where: \.isNewline) else { return false }
+        groups[index].titleContains = text.isEmpty ? nil : text
+        return true
+    }
+
+    mutating func remove(_ id: UUID, returningMembers: [WindowGroupMember] = []) -> Bool {
         guard let index = groups.firstIndex(where: { $0.id == id }) else { return false }
         groups.remove(at: index)
+        let returned = assignments.lazy.filter { $0.value == id }.map { $0.key }
+        ungroupedOverrides = (ungroupedOverrides ?? []).union(returned).union(returningMembers)
         assignments = assignments.filter { $0.value != id }
         if scope == .group(id) { savedScope = .ungrouped }
         return true
@@ -99,7 +116,13 @@ struct WindowGroupCatalogue: Codable {
     }
 
     mutating func assign(_ window: WindowGroupMember, to group: UUID?) {
-        if let group, !groups.contains(where: { $0.id == group }) { return }
+        if let group {
+            guard groups.contains(where: { $0.id == group }) else { return }
+            ungroupedOverrides?.remove(window)
+        } else {
+            if ungroupedOverrides == nil { ungroupedOverrides = [] }
+            ungroupedOverrides?.insert(window)
+        }
         assignments[window] = group
     }
 

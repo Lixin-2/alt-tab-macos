@@ -46,6 +46,38 @@ final class WindowGroupCatalogueTests: XCTestCase {
         XCTAssertEqual(catalogue.scope, .ungrouped)
     }
 
+    func testTitleRulesAreOptInAndPersistAcrossNewWindowIdentities() throws {
+        var catalogue = WindowGroupCatalogue()
+        let a = try XCTUnwrap(catalogue.add("Development"))
+        let b = try XCTUnwrap(catalogue.add("Other"))
+        XCTAssertNil(catalogue.group(of: editor, title: "IDEA - project"))
+        XCTAssertTrue(catalogue.setTitleRule(a, "  PROJECT  "))
+        XCTAssertTrue(catalogue.setTitleRule(b, "IDEA"))
+        XCTAssertEqual(catalogue.group(of: editor, title: "IDEA - project"), a)
+        XCTAssertNil(catalogue.group(of: nil, title: "IDEA - project"))
+        catalogue.assign(editor, to: b)
+        XCTAssertEqual(catalogue.group(of: editor, title: "IDEA - project"), b)
+        catalogue.assign(editor, to: nil)
+        XCTAssertNil(catalogue.group(of: editor, title: "IDEA - project"))
+        let data = try JSONEncoder().encode(catalogue)
+        var restored = try JSONDecoder().decode(WindowGroupCatalogue.self, from: data)
+        XCTAssertNil(restored.group(of: editor, title: "IDEA - project"))
+        XCTAssertEqual(restored.group(of: otherEditor, title: "IDEA - project"), a)
+        XCTAssertTrue(restored.setTitleRule(a, " "))
+        XCTAssertEqual(restored.group(of: otherEditor, title: "IDEA - project"), b)
+    }
+
+    func testDeletingRuleGroupUngroupsCurrentWindowsWithoutBreakingOtherRules() throws {
+        var catalogue = WindowGroupCatalogue()
+        let a = try XCTUnwrap(catalogue.add("Project"))
+        let b = try XCTUnwrap(catalogue.add("IDEA"))
+        XCTAssertTrue(catalogue.setTitleRule(a, "project"))
+        XCTAssertTrue(catalogue.setTitleRule(b, "idea"))
+        XCTAssertTrue(catalogue.remove(a, returningMembers: [editor]))
+        XCTAssertNil(catalogue.group(of: editor, title: "IDEA - project"))
+        XCTAssertEqual(catalogue.group(of: otherEditor, title: "IDEA - project"), b)
+    }
+
     func testScopesSeparateWindowsInTheSameApplication() throws {
         var catalogue = WindowGroupCatalogue()
         let development = try XCTUnwrap(catalogue.add("Development"))

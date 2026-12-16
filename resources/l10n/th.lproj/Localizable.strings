@@ -296,3 +296,12 @@
 "Group Mode" = "โหมดกลุ่ม";
 "Normal Mode" = "โหมดปกติ";
 "Window Switcher Mode" = "โหมดสลับหน้าต่าง";
+
+"Edit Rule…" = "แก้ไขกฎ…";
+"Title contains “%@”" = "ชื่อหน้าต่างมี “%@”";
+"Edit Automatic Grouping Rule" = "แก้ไขกฎการจัดกลุ่มอัตโนมัติ";
+"Windows whose title contains this text join this group automatically. Manual moves take priority. Leave blank to turn the rule off." = "หน้าต่างที่มีข้อความนี้อยู่ในชื่อจะเข้ากลุ่มนี้โดยอัตโนมัติ การย้ายด้วยตนเองมีลำดับความสำคัญสูงกว่า เว้นว่างไว้เพื่อปิดกฎ";
+"Add Windows…" = "เพิ่มหน้าต่าง…";
+"Include selected window" = "รวมหน้าต่างที่เลือก";
+"Add" = "เพิ่ม";
+"Selected windows will move here from their previous groups." = "หน้าต่างที่เลือกจะย้ายจากกลุ่มเดิมมาที่นี่";

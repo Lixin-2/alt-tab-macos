@@ -84,7 +84,7 @@ class KeyboardEvents {
             // Issue #5585. Esc only — absorb when AltTab is using it and a shortcut binds it. cghid is
             // the earliest tap point; absorbing here preempts macOS 26 Game Overlay's hook on `⌘⎋`.
             if cgEvent.getIntegerValueField(.keyboardEventKeycode) != Int64(kVK_Escape) ||
-                !anyShortcutUsesEscape || !SwitcherSession.isActive {
+                !shouldAbsorbEscape {
                 return Unmanaged.passUnretained(cgEvent)
             }
             let modifiers = NSEvent.ModifierFlags(rawValue: UInt(cgEvent.flags.rawValue))
@@ -187,9 +187,13 @@ class KeyboardEvents {
     /// a shortcut binds Esc. Outside that window it stays disabled, so the active HID `.keyDown` tap is
     /// never in the path during normal typing (#5766). Idempotent; safe from any thread; a no-op before
     /// the tap exists (e.g. unit tests that set `SwitcherSession.current` directly).
+    private static var shouldAbsorbEscape: Bool {
+        anyShortcutUsesEscape && SwitcherSession.current.map { !$0.isManagingWindowGroups } == true
+    }
+
     static func updateEscapeAbsorptionTap() {
         guard let escapeEventTap else { return }
-        let shouldEnable = anyShortcutUsesEscape && SwitcherSession.isActive
+        let shouldEnable = shouldAbsorbEscape
         if CGEvent.tapIsEnabled(tap: escapeEventTap) != shouldEnable {
             CGEvent.tapEnable(tap: escapeEventTap, enable: shouldEnable)
             // Whether Esc can be heard while the switcher is up is the difference between "press Esc" and

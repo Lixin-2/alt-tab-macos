@@ -296,3 +296,12 @@
 "Group Mode" = "グループモード";
 "Normal Mode" = "通常モード";
 "Window Switcher Mode" = "ウインドウ切り替えモード";
+
+"Edit Rule…" = "ルールを編集…";
+"Title contains “%@”" = "タイトルに「%@」を含む";
+"Edit Automatic Grouping Rule" = "自動グループ分けルールを編集";
+"Windows whose title contains this text join this group automatically. Manual moves take priority. Leave blank to turn the rule off." = "タイトルにこのテキストを含むウインドウは、自動的にこのグループに追加されます。手動での移動が優先されます。無効にするには空欄にしてください。";
+"Add Windows…" = "ウインドウを追加…";
+"Include selected window" = "選択中のウインドウを含める";
+"Add" = "追加";
+"Selected windows will move here from their previous groups." = "選択したウインドウは、元のグループからこのグループに移動します。";

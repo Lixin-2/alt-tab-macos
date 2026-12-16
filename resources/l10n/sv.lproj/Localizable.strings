@@ -296,3 +296,12 @@
 "Group Mode" = "Gruppläge";
 "Normal Mode" = "Normalläge";
 "Window Switcher Mode" = "Fönsterväxlarens läge";
+
+"Edit Rule…" = "Redigera regel…";
+"Title contains “%@”" = "Titeln innehåller ”%@”";
+"Edit Automatic Grouping Rule" = "Redigera regel för automatisk gruppering";
+"Windows whose title contains this text join this group automatically. Manual moves take priority. Leave blank to turn the rule off." = "Fönster vars titel innehåller den här texten läggs automatiskt till i gruppen. Manuella flyttar har företräde. Lämna fältet tomt för att stänga av regeln.";
+"Add Windows…" = "Lägg till fönster…";
+"Include selected window" = "Inkludera valt fönster";
+"Add" = "Lägg till";
+"Selected windows will move here from their previous groups." = "De valda fönstren flyttas hit från sina tidigare grupper.";

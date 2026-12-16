@@ -22,8 +22,12 @@ enum WindowGroups {
         return WindowGroupMember(windowId: id, processId: window.application.pid, processLaunchTime: launched)
     }
 
+    static func group(of window: Window) -> UUID? {
+        catalogue.group(of: member(window), title: window.title)
+    }
+
     static func allows(_ window: Window, in scope: WindowGroupScope) -> Bool {
-        scope == .all || catalogue.allows(member(window), in: scope)
+        scope == .all || catalogue.allows(member(window), in: scope, title: window.title)
     }
 
     static func select(_ scope: WindowGroupScope) {
@@ -34,8 +38,9 @@ enum WindowGroups {
         save()
     }
 
-    static func add(_ name: String, selectNewGroup: Bool = false) -> UUID? {
+    static func add(_ name: String, selectNewGroup: Bool = false, including member: WindowGroupMember? = nil) -> UUID? {
         guard let id = catalogue.add(name, selectNewGroup: selectNewGroup) else { return nil }
+        if let member, isCurrent(member) { catalogue.assign(member, to: id) }
         saveCatalogueChange()
         return id
     }
@@ -46,15 +51,27 @@ enum WindowGroups {
         return true
     }
 
+    static func setTitleRule(_ id: UUID, _ titleContains: String?) -> Bool {
+        guard catalogue.setTitleRule(id, titleContains) else { return false }
+        saveCatalogueChange()
+        return true
+    }
+
     static func remove(_ id: UUID) {
-        guard catalogue.remove(id) else { return }
+        let currentMembers = Windows.list.compactMap { window in group(of: window) == id ? member(window) : nil }
+        guard catalogue.remove(id, returningMembers: currentMembers) else { return }
         saveCatalogueChange()
     }
 
-    static func assign(_ member: WindowGroupMember, to group: UUID?) {
-        guard let window = Windows.byWindowId[member.windowId], Self.member(window) == member else { return }
-        catalogue.assign(member, to: group)
-        save()
+    static func assign(_ members: [WindowGroupMember], to group: UUID?) {
+        let live = members.filter(isCurrent)
+        guard !live.isEmpty else { return }
+        live.forEach { catalogue.assign($0, to: group) }
+        saveCatalogueChange()
+    }
+
+    private static func isCurrent(_ member: WindowGroupMember) -> Bool {
+        Windows.byWindowId[member.windowId].map { Self.member($0) == member } ?? false
     }
 
     private static func saveCatalogueChange() {
@@ -74,7 +91,6 @@ enum WindowGroups {
 
 final class WindowGroupControls: NSObject {
     static let shared = WindowGroupControls()
-    private(set) static var isShowingManagementPrompt = false
     static let height: CGFloat = 24
     static let spacing: CGFloat = 8
     static let minimumWidth: CGFloat = 240
@@ -83,6 +99,8 @@ final class WindowGroupControls: NSObject {
     private let strip = NSScrollView()
     private lazy var addButton = makeActionButton("plus", title: NSLocalizedString("New Window Group…", comment: ""),
                                                   action: #selector(quickAddGroup))
+    private lazy var addWindowsButton = makeActionButton("rectangle.on.rectangle", title: NSLocalizedString("Add Windows…", comment: ""),
+                                                         action: #selector(addWindowsToGroup))
     private lazy var deleteButton = makeActionButton("minus", title: NSLocalizedString("Delete…", comment: ""),
                                                      action: #selector(quickDeleteGroup))
     private let document = NSView()
@@ -109,6 +127,7 @@ final class WindowGroupControls: NSObject {
         strip.setAccessibilityLabel(NSLocalizedString("Window Groups", comment: ""))
         bar.addSubview(strip)
         bar.addSubview(addButton)
+        bar.addSubview(addWindowsButton)
         bar.addSubview(deleteButton)
     }
 
@@ -143,17 +162,18 @@ final class WindowGroupControls: NSObject {
     private func layoutBar(_ direction: NSUserInterfaceLayoutDirection) {
         let buttonWidth: CGFloat = 24
         let gap: CGFloat = 4
-        let actionsWidth = buttonWidth * 2 + gap
-        let width = max(0, bar.bounds.width - actionsWidth - gap)
+        let actions = [addButton, addWindowsButton, deleteButton]
+        let step = buttonWidth + gap
+        let width = max(0, bar.bounds.width - CGFloat(actions.count) * step)
         let leftToRight = direction == .leftToRight
-        let actionsStart = leftToRight ? width + gap : 0
-        let actionsEnd = actionsStart + buttonWidth + gap
-        let positions: [(NSView, NSRect)] = [
-            (strip, NSRect(x: leftToRight ? 0 : actionsWidth + gap, y: 0, width: width, height: Self.height)),
-            (addButton, NSRect(x: leftToRight ? actionsStart : actionsEnd, y: 0, width: buttonWidth, height: Self.height)),
-            (deleteButton, NSRect(x: leftToRight ? actionsEnd : actionsStart, y: 0, width: buttonWidth, height: Self.height)),
-        ]
-        for (view, frame) in positions where view.frame != frame { view.frame = frame }
+        let stripFrame = NSRect(x: leftToRight ? 0 : CGFloat(actions.count) * step,
+                                y: 0, width: width, height: Self.height)
+        if strip.frame != stripFrame { strip.frame = stripFrame }
+        for (offset, button) in actions.enumerated() {
+            let x = leftToRight ? width + gap + CGFloat(offset) * step : CGFloat(actions.count - offset - 1) * step
+            let frame = NSRect(x: x, y: 0, width: buttonWidth, height: Self.height)
+            if button.frame != frame { button.frame = frame }
+        }
     }
 
     private func makeActionButton(_ symbol: String, title: String, action: Selector) -> NSButton {
@@ -178,44 +198,58 @@ final class WindowGroupControls: NSObject {
         let color = Appearance.fontColor
         if addButton.contentTintColor != color {
             addButton.contentTintColor = color
+            addWindowsButton.contentTintColor = color
             deleteButton.contentTintColor = color
         }
-        let canDelete = group(in: scope) != nil
-        if deleteButton.isEnabled != canDelete { deleteButton.isEnabled = canDelete }
+        let isCustomGroup = group(in: scope) != nil
+        if deleteButton.isEnabled != isCustomGroup { deleteButton.isEnabled = isCustomGroup }
+        if addWindowsButton.isEnabled != isCustomGroup { addWindowsButton.isEnabled = isCustomGroup }
     }
 
     @objc private func quickAddGroup() {
-        withManagementPrompt {
-            _ = WindowGroupNamePrompt().runModal(selectNewGroup: true)
+        let member = Windows.selectedWindow().flatMap(WindowGroups.member)
+        withManagementSheet { panel, finish in
+            WindowGroupNamePrompt(member: member).beginSheet(for: panel, selectNewGroup: true, onClose: finish) { _ in }
+        }
+    }
+
+    @objc private func addWindowsToGroup() {
+        guard let scope = SwitcherSession.current?.windowGroupScope, let group = group(in: scope) else { return }
+        withManagementSheet { panel, finish in
+            WindowGroupWindowPicker(group: group).present(on: panel) { members in
+                WindowGroups.assign(members, to: group.id)
+                finish()
+            }
         }
     }
 
     @objc private func quickDeleteGroup() {
         guard let scope = SwitcherSession.current?.windowGroupScope, let group = group(in: scope) else { return }
-        withManagementPrompt {
-            if WindowGroupDeletePrompt.alert(for: group).runModal() == .alertSecondButtonReturn {
-                WindowGroups.remove(group.id)
+        withManagementSheet { panel, finish in
+            WindowGroupDeletePrompt.alert(for: group).beginSheetModal(for: panel) { response in
+                if response == .alertSecondButtonReturn { WindowGroups.remove(group.id) }
+                finish()
             }
         }
     }
 
-    private func withManagementPrompt(_ showPrompt: @escaping () -> Void) {
+    private func withManagementSheet(_ present: (TilesPanel, @escaping () -> Void) -> Void) {
         guard let session = SwitcherSession.current, session.gridIsPresented,
-              session.windowGroupScope != nil, !Self.isShowingManagementPrompt else { return }
+              !session.isManagingWindowGroups, let panel = TilesPanel.shared, panel.attachedSheet == nil else { return }
         session.forceDoNothingOnRelease = true
-        let index = session.shortcutIndex
-        // The switcher owns mouse and Esc event taps while visible. Use the normal dismissal path
-        // so those inputs reach the naming or confirmation dialog, not the window cards.
-        App.hideUi(afterDismissal: {
-            Self.isShowingManagementPrompt = true
-            App.shared.activate(ignoringOtherApps: true)
-            showPrompt()
-            Self.isShowingManagementPrompt = false
-            DispatchQueue.main.async {
-                guard !SwitcherSession.isActive, WindowGroups.activeScope != nil else { return }
-                App.showUi(index)
-            }
-        })
+        session.isManagingWindowGroups = true
+        session.repaints.cancel()
+        if let repeatKey = KeyRepeatTimer.currentTimerShortcutName { KeyRepeatTimer.stopTimerForRepeatingKey(repeatKey) }
+        // The switcher's event taps would otherwise send mouse clicks and Escape to the cards, not the sheet.
+        CursorEvents.toggle(false)
+        KeyboardEvents.updateEscapeAbsorptionTap()
+        present(panel) { [weak session] in
+            guard let session, SwitcherSession.current === session else { return }
+            session.isManagingWindowGroups = false
+            CursorEvents.toggle(true)
+            KeyboardEvents.updateEscapeAbsorptionTap()
+            if session.catalogueNeedsRefresh { App.refreshUiAfterWindowGroupChange() }
+        }
     }
 
     private func rebuildTabsIfNeeded() -> Bool {
@@ -258,7 +292,7 @@ final class WindowGroupControls: NSObject {
               let member = WindowGroups.member(window) else { return nil }
         session.forceDoNothingOnRelease = true
         let menu = NSMenu()
-        let assigned = WindowGroups.catalogue.group(of: member)
+        let assigned = WindowGroups.group(of: window)
         for group in WindowGroups.catalogue.groups {
             let item = addAction(group.name, #selector(moveWindow(_:)), Move(member: member, group: group.id), to: menu)
             item.state = group.id == assigned ? .on : .off
@@ -275,17 +309,15 @@ final class WindowGroupControls: NSObject {
 
     @objc private func moveWindow(_ item: NSMenuItem) {
         guard let move = item.representedObject as? Move else { return }
-        WindowGroups.assign(move.member, to: move.group)
-        App.refreshUiAfterWindowGroupChange()
+        WindowGroups.assign([move.member], to: move.group)
     }
 
     @objc private func createGroup(_ item: NSMenuItem) {
-        let member = item.representedObject as? WindowGroupMember
-        App.hideUi(afterDismissal: {
-            App.shared.activate(ignoringOtherApps: true)
-            guard let id = WindowGroupNamePrompt().runModal(), let member else { return }
-            WindowGroups.assign(member, to: id)
-        })
+        guard let member = item.representedObject as? WindowGroupMember else { return }
+        withManagementSheet { panel, finish in
+            WindowGroupNamePrompt(member: member, alwaysInclude: true)
+                .beginSheet(for: panel, selectNewGroup: true, onClose: finish) { _ in }
+        }
     }
 
     @discardableResult
@@ -373,12 +405,18 @@ enum WindowGroupDeletePrompt {
 
 final class WindowGroupNamePrompt: NSObject, NSTextFieldDelegate {
     private let group: WindowGroup?
+    private let member: WindowGroupMember?
+    private let alwaysInclude: Bool
+    private let includeBox = NSButton(checkboxWithTitle: NSLocalizedString("Include selected window", comment: ""),
+                                      target: nil, action: nil)
     private let alert = NSAlert()
     private let field: NSTextField
     private let confirm: NSButton
 
-    init(group: WindowGroup? = nil) {
+    init(group: WindowGroup? = nil, member: WindowGroupMember? = nil, alwaysInclude: Bool = false) {
         self.group = group
+        self.member = member
+        self.alwaysInclude = alwaysInclude
         field = NSTextField(string: group?.name ?? "")
         alert.messageText = group == nil ? NSLocalizedString("New Window Group…", comment: "") : NSLocalizedString("Rename Window Group…", comment: "")
         alert.informativeText = NSLocalizedString("Enter a unique window group name.", comment: "")
@@ -388,19 +426,25 @@ final class WindowGroupNamePrompt: NSObject, NSTextFieldDelegate {
         field.frame.size = NSSize(width: 260, height: 24)
         field.placeholderString = NSLocalizedString("Window Group Name", comment: "")
         field.delegate = self
-        alert.accessoryView = field
+        if member != nil, !alwaysInclude {
+            let controls = NSView(frame: NSRect(x: 0, y: 0, width: 300, height: 55))
+            field.frame = NSRect(x: 0, y: 31, width: 300, height: 24)
+            includeBox.frame = NSRect(x: 0, y: 0, width: 300, height: 23)
+            controls.addSubview(field)
+            controls.addSubview(includeBox)
+            alert.accessoryView = controls
+        } else {
+            alert.accessoryView = field
+        }
         alert.window.initialFirstResponder = field
         updateValidity()
     }
 
-    func runModal(selectNewGroup: Bool = false) -> UUID? {
-        guard alert.runModal() == .alertFirstButtonReturn else { return nil }
-        return save(selectNewGroup: selectNewGroup)
-    }
-
-    func beginSheet(for window: NSWindow, completion: @escaping (UUID) -> Void) {
+    func beginSheet(for window: NSWindow, selectNewGroup: Bool = false,
+                    onClose: @escaping () -> Void = {}, completion: @escaping (UUID) -> Void) {
         alert.beginSheetModal(for: window) { response in
-            guard response == .alertFirstButtonReturn, let id = self.save() else { return }
+            defer { onClose() }
+            guard response == .alertFirstButtonReturn, let id = self.save(selectNewGroup: selectNewGroup) else { return }
             completion(id)
         }
     }
@@ -417,6 +461,6 @@ final class WindowGroupNamePrompt: NSObject, NSTextFieldDelegate {
         if let group {
             return WindowGroups.rename(group.id, to: field.stringValue) ? group.id : nil
         }
-        return WindowGroups.add(field.stringValue, selectNewGroup: selectNewGroup)
+        return WindowGroups.add(field.stringValue, selectNewGroup: selectNewGroup, including: alwaysInclude || includeBox.state == .on ? member : nil)
     }
 }

@@ -864,6 +864,27 @@ final class KeyboardEventsUtilsTests: XCTestCase {
         XCTAssertEqual(session.windowGroupScope, .ungrouped)
     }
 
+    func testGroupManagementSheetDoesNotConsumeTypingOrTriggerSwitcherShortcuts() {
+        resetState()
+        defer { resetState() }
+        let session = SwitcherSession()
+        session.windowGroupScope = .ungrouped
+        session.gridIsPresented = true
+        session.isManagingWindowGroups = true
+        session.searchQuery = "project"
+        session.selectedTarget = "window"
+        SwitcherSession.current = session
+        ModifierFlags.current = [.option]
+
+        XCTAssertFalse(handleKeyboardEvent(nil, nil, escapeKeycode, [.option], false))
+        XCTAssertFalse(handleKeyboardEvent(nil, nil, 13, [], false))
+        XCTAssertFalse(handleKeyboardEvent(KeyboardEventsTestable.globalShortcutsIds["nextWindowShortcut"], .down, nil, nil, false))
+        XCTAssertTrue(ControlsTab.shortcutsActionsTriggered.isEmpty)
+        XCTAssertTrue(SwitcherSession.current === session)
+        XCTAssertEqual(session.searchQuery, "project")
+        XCTAssertEqual(session.selectedTarget, "window")
+    }
+
     func testEscapeDoesNothingWhenSwitcherIsClosed() throws {
         resetState()
         SwitcherSession.current = nil
