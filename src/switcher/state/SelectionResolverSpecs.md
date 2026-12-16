@@ -74,7 +74,8 @@ Conflating them was a bug: the switcher opens while the window set is still sett
 settling), so the default locked onto whatever occupied the slot mid-churn and then trailed that window across
 the list as things resolved — the highlight ending up on an unrelated tile.
 
-Initial-pick rules: with the last-focused rule, pick the visible non-windowless window with the lowest
+Group Mode selects the first visible card in the current group, including when the default is re-derived after a refresh. An explicitly chosen card still follows its window ID. For Normal Mode:
+with the last-focused rule, pick the visible non-windowless window with the lowest
 `lastFocusOrder`; the both-top-minimized edge lands on index 0; otherwise `secondVisibleIndex` — the SECOND
 VISIBLE window (the one you were on before the current one), wrapping to the only visible window when there
 is just one. It counts VISIBLE windows, not raw indices: hidden windows sit in the MRU too (a background tab

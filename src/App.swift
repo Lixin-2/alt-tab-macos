@@ -382,7 +382,7 @@ class App: AppCenterApplication {
     }
 
     static func showUiOrCycleSelection(_ shortcutIndex: Int, _ forceDoNothingOnRelease_: Bool, _ pressedAt: DispatchTime? = nil, fromKeyboard: Bool = false) {
-        guard !StartupRecovery.isRecovering else { return }
+        guard !StartupRecovery.isRecovering, !WindowGroupControls.isShowingManagementPrompt else { return }
         MainThreadStall.step()
         if !SwitcherSession.isActive { DismissalInput.cancel() }
         OnboardingPopover.switcherWasSummoned()

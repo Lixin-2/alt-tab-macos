@@ -271,6 +271,7 @@ class Windows {
         let snapshot = selectionSnapshot()
         let visibleCountAtSummon = session.visibleWindowCountAtSummon ?? snapshot.filter { $0.visible }.count
         session.visibleWindowCountAtSummon = visibleCountAtSummon
+        let grouped = session.windowGroupScope != nil
         return SelectionInputs(
             list: snapshot,
             selectedIndex: session.selectedIndex,
@@ -281,12 +282,13 @@ class Windows {
             userPickedSelection: session.userPickedSelection,
             restoreDefaultOnSearchClear: shouldRestoreDefaultSelectionOnSearchClear,
             bestMatchOnSearchChange: shouldSelectBestMatchOnSearchChange,
-            currentWindowIsDrawn: currentWindowIsDrawn(),
+            currentWindowIsDrawn: grouped || currentWindowIsDrawn(),
             previousWindowWhileConfirming: AttentionEngine.previousWindowWhileConfirming.flatMap { previous in
                 guard let window = byWindowId[previous.wid], window.application.pid == previous.process.pid else { return nil }
                 return window.id
             },
-            removalFallback: session.removalFallback)
+            removalFallback: session.removalFallback,
+            preferFirstVisibleWindow: grouped)
     }
 
     private static func currentWindowIsDrawn() -> Bool {

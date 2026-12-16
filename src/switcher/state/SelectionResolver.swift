@@ -53,6 +53,7 @@ struct SelectionInputs: Equatable {
     var currentWindowIsDrawn = true
     var previousWindowWhileConfirming: String? = nil
     var removalFallback: SelectionRemovalFallback? = nil
+    var preferFirstVisibleWindow = false
 }
 
 /// Who inherits the selection if the window a shortcut action was aimed at leaves the list, recorded at the
@@ -149,6 +150,7 @@ enum SelectionResolver {
 
     /// Mirrors `setInitialSelectedAndHoveredWindowIndex` — picks the index, defers reset to wrapper.
     static func initialPickIndex(_ i: SelectionInputs) -> Int? {
+        if i.preferFirstVisibleWindow { return i.list.firstIndex(where: \.visible) }
         if i.useLastFocusedRule, let idx = getLastFocusedOrderWindowIndex(i.list) {
             return idx
         }

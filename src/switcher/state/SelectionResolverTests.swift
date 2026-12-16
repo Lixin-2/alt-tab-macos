@@ -72,6 +72,28 @@ final class SelectionResolverTests: XCTestCase {
         XCTAssertEqual(SelectionResolver.decide(i), .resetThenSelect(1))
     }
 
+    func testGroupedInitialPickAndRefreshUseFirstVisibleCard() {
+        var i = inputs(list: [w("other group", visible: false), w("first", focusOrder: 3), w("second", focusOrder: 1)],
+                       selectedIndex: 2, selectedTarget: "second",
+                       useLastFocusedRule: true, userPickedSelection: false)
+        i.preferFirstVisibleWindow = true
+        XCTAssertEqual(SelectionResolver.initialPickIndex(i), 1)
+        XCTAssertEqual(SelectionResolver.decide(i), .resetThenSelect(1))
+    }
+
+    func testGroupedRefreshPreservesAnExplicitCardPick() {
+        var i = inputs(list: [w("first"), w("second")], selectedIndex: 1, selectedTarget: "second")
+        i.preferFirstVisibleWindow = true
+        XCTAssertEqual(SelectionResolver.decide(i), .selectAt(1))
+    }
+
+    func testGroupedInitialPickDoesNotSelectHiddenCardsWhenGroupIsEmpty() {
+        var i = inputs(list: [w("other group", visible: false)])
+        i.preferFirstVisibleWindow = true
+        XCTAssertNil(SelectionResolver.initialPickIndex(i))
+        XCTAssertEqual(SelectionResolver.decide(i), .clearTargetAndHover)
+    }
+
     func testQuickReturnFollowsTheObservedChangeOfApplication() {
         for external in [true, false] {
             var driver = AttentionDriver()

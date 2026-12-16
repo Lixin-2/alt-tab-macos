@@ -33,6 +33,19 @@ final class WindowGroupCatalogueTests: XCTestCase {
         XCTAssertEqual(restored.scopes, [.ungrouped])
     }
 
+    func testQuickAddSelectsNewGroupButDoesNotMoveWindows() throws {
+        var catalogue = WindowGroupCatalogue()
+        let original = try XCTUnwrap(catalogue.add("Original"))
+        catalogue.assign(editor, to: original)
+        let new = try XCTUnwrap(catalogue.add("New", selectNewGroup: true))
+        XCTAssertEqual(catalogue.scope, .group(new))
+        XCTAssertEqual(catalogue.group(of: editor), original)
+        XCTAssertNil(catalogue.add("New", selectNewGroup: true))
+        XCTAssertEqual(catalogue.scope, .group(new))
+        XCTAssertTrue(catalogue.remove(new))
+        XCTAssertEqual(catalogue.scope, .ungrouped)
+    }
+
     func testScopesSeparateWindowsInTheSameApplication() throws {
         var catalogue = WindowGroupCatalogue()
         let development = try XCTUnwrap(catalogue.add("Development"))

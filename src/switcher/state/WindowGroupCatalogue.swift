@@ -71,10 +71,11 @@ struct WindowGroupCatalogue: Codable {
         savedScope = newScope == .all ? .ungrouped : newScope
     }
 
-    mutating func add(_ name: String) -> UUID? {
+    mutating func add(_ name: String, selectNewGroup: Bool = false) -> UUID? {
         guard let name = availableName(name) else { return nil }
         let id = UUID()
         groups.append(WindowGroup(id: id, name: name))
+        if selectNewGroup { select(.group(id)) }
         return id
     }
 

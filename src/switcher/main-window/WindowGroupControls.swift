@@ -34,8 +34,8 @@ enum WindowGroups {
         save()
     }
 
-    static func add(_ name: String) -> UUID? {
-        guard let id = catalogue.add(name) else { return nil }
+    static func add(_ name: String, selectNewGroup: Bool = false) -> UUID? {
+        guard let id = catalogue.add(name, selectNewGroup: selectNewGroup) else { return nil }
         saveCatalogueChange()
         return id
     }
@@ -74,11 +74,17 @@ enum WindowGroups {
 
 final class WindowGroupControls: NSObject {
     static let shared = WindowGroupControls()
+    private(set) static var isShowingManagementPrompt = false
     static let height: CGFloat = 24
     static let spacing: CGFloat = 8
     static let minimumWidth: CGFloat = 240
     private let ungrouped = NSLocalizedString("Ungrouped Windows", comment: "")
+    private let bar = NSView()
     private let strip = NSScrollView()
+    private lazy var addButton = makeActionButton("plus", title: NSLocalizedString("New Window Group…", comment: ""),
+                                                  action: #selector(quickAddGroup))
+    private lazy var deleteButton = makeActionButton("minus", title: NSLocalizedString("Delete…", comment: ""),
+                                                     action: #selector(quickDeleteGroup))
     private let document = NSView()
     private var groups = [WindowGroup]()
     private var tabs = [GroupTab]()
@@ -101,15 +107,20 @@ final class WindowGroupControls: NSObject {
         strip.horizontalScrollElasticity = .none
         strip.verticalScrollElasticity = .none
         strip.setAccessibilityLabel(NSLocalizedString("Window Groups", comment: ""))
+        bar.addSubview(strip)
+        bar.addSubview(addButton)
+        bar.addSubview(deleteButton)
     }
 
-    var view: NSView { strip }
+    var view: NSView { bar }
 
     func prepare() {
         guard let session = SwitcherSession.current, let scope = session.windowGroupScope else { return }
         let groupsChanged = rebuildTabsIfNeeded()
-        let width = strip.contentSize.width
         let direction = App.shared.userInterfaceLayoutDirection
+        layoutBar(direction)
+        let width = strip.contentSize.width
+        updateActions(scope)
         let layoutChanged = groupsChanged || width != lastWidth || direction != lastDirection
         if layoutChanged {
             layoutTabs(width: width, direction: direction)
@@ -127,6 +138,84 @@ final class WindowGroupControls: NSObject {
                 document.scrollToVisible(selected.frame)
             }
         }
+    }
+
+    private func layoutBar(_ direction: NSUserInterfaceLayoutDirection) {
+        let buttonWidth: CGFloat = 24
+        let gap: CGFloat = 4
+        let actionsWidth = buttonWidth * 2 + gap
+        let width = max(0, bar.bounds.width - actionsWidth - gap)
+        let leftToRight = direction == .leftToRight
+        let actionsStart = leftToRight ? width + gap : 0
+        let actionsEnd = actionsStart + buttonWidth + gap
+        let positions: [(NSView, NSRect)] = [
+            (strip, NSRect(x: leftToRight ? 0 : actionsWidth + gap, y: 0, width: width, height: Self.height)),
+            (addButton, NSRect(x: leftToRight ? actionsStart : actionsEnd, y: 0, width: buttonWidth, height: Self.height)),
+            (deleteButton, NSRect(x: leftToRight ? actionsEnd : actionsStart, y: 0, width: buttonWidth, height: Self.height)),
+        ]
+        for (view, frame) in positions where view.frame != frame { view.frame = frame }
+    }
+
+    private func makeActionButton(_ symbol: String, title: String, action: Selector) -> NSButton {
+        let button = BarActionButton(frame: .zero)
+        button.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?
+            .withSymbolConfiguration(.init(pointSize: 11, weight: .semibold))
+        button.imagePosition = .imageOnly
+        button.isBordered = false
+        button.target = self
+        button.action = action
+        button.toolTip = title
+        button.setAccessibilityLabel(title)
+        return button
+    }
+
+    private func group(in scope: WindowGroupScope) -> WindowGroup? {
+        guard case .group(let id) = scope else { return nil }
+        return groups.first { $0.id == id }
+    }
+
+    private func updateActions(_ scope: WindowGroupScope) {
+        let color = Appearance.fontColor
+        if addButton.contentTintColor != color {
+            addButton.contentTintColor = color
+            deleteButton.contentTintColor = color
+        }
+        let canDelete = group(in: scope) != nil
+        if deleteButton.isEnabled != canDelete { deleteButton.isEnabled = canDelete }
+    }
+
+    @objc private func quickAddGroup() {
+        withManagementPrompt {
+            _ = WindowGroupNamePrompt().runModal(selectNewGroup: true)
+        }
+    }
+
+    @objc private func quickDeleteGroup() {
+        guard let scope = SwitcherSession.current?.windowGroupScope, let group = group(in: scope) else { return }
+        withManagementPrompt {
+            if WindowGroupDeletePrompt.alert(for: group).runModal() == .alertSecondButtonReturn {
+                WindowGroups.remove(group.id)
+            }
+        }
+    }
+
+    private func withManagementPrompt(_ showPrompt: @escaping () -> Void) {
+        guard let session = SwitcherSession.current, session.gridIsPresented,
+              session.windowGroupScope != nil, !Self.isShowingManagementPrompt else { return }
+        session.forceDoNothingOnRelease = true
+        let index = session.shortcutIndex
+        // The switcher owns mouse and Esc event taps while visible. Use the normal dismissal path
+        // so those inputs reach the naming or confirmation dialog, not the window cards.
+        App.hideUi(afterDismissal: {
+            Self.isShowingManagementPrompt = true
+            App.shared.activate(ignoringOtherApps: true)
+            showPrompt()
+            Self.isShowingManagementPrompt = false
+            DispatchQueue.main.async {
+                guard !SwitcherSession.isActive, WindowGroups.activeScope != nil else { return }
+                App.showUi(index)
+            }
+        })
     }
 
     private func rebuildTabsIfNeeded() -> Bool {
@@ -208,7 +297,12 @@ final class WindowGroupControls: NSObject {
         return item
     }
 
-    private final class GroupTab: NSButton {
+    private class BarActionButton: NSButton {
+        override var acceptsFirstResponder: Bool { false }
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+    }
+
+    private final class GroupTab: BarActionButton {
         let scope: WindowGroupScope
         let name: String
         private var selected = false
@@ -238,9 +332,6 @@ final class WindowGroupControls: NSObject {
 
         required init?(coder: NSCoder) { fatalError("Programmatic initialization only") }
 
-        override var acceptsFirstResponder: Bool { false }
-        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
-
         func update(selected: Bool, font: NSFont) {
             let color = selected ? Appearance.fontColor : Appearance.fontColor.withAlphaComponent(0.62)
             guard self.selected != selected || lastColor != color else { return }
@@ -269,6 +360,17 @@ final class WindowGroupControls: NSObject {
     }
 }
 
+enum WindowGroupDeletePrompt {
+    static func alert(for group: WindowGroup) -> NSAlert {
+        let alert = NSAlert()
+        alert.messageText = String(format: NSLocalizedString("Delete window group “%@”?", comment: ""), group.name)
+        alert.informativeText = NSLocalizedString("Its windows will move to Ungrouped Windows.", comment: "")
+        alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "")).keyEquivalent = "\u{1b}"
+        alert.addButton(withTitle: NSLocalizedString("Delete", comment: "")).hasDestructiveAction = true
+        return alert
+    }
+}
+
 final class WindowGroupNamePrompt: NSObject, NSTextFieldDelegate {
     private let group: WindowGroup?
     private let alert = NSAlert()
@@ -281,7 +383,7 @@ final class WindowGroupNamePrompt: NSObject, NSTextFieldDelegate {
         alert.messageText = group == nil ? NSLocalizedString("New Window Group…", comment: "") : NSLocalizedString("Rename Window Group…", comment: "")
         alert.informativeText = NSLocalizedString("Enter a unique window group name.", comment: "")
         confirm = alert.addButton(withTitle: NSLocalizedString("OK", comment: ""))
-        alert.addButton(withTitle: NSLocalizedString("Cancel", comment: ""))
+        alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "")).keyEquivalent = "\u{1b}"
         super.init()
         field.frame.size = NSSize(width: 260, height: 24)
         field.placeholderString = NSLocalizedString("Window Group Name", comment: "")
@@ -291,9 +393,9 @@ final class WindowGroupNamePrompt: NSObject, NSTextFieldDelegate {
         updateValidity()
     }
 
-    func runModal() -> UUID? {
+    func runModal(selectNewGroup: Bool = false) -> UUID? {
         guard alert.runModal() == .alertFirstButtonReturn else { return nil }
-        return save()
+        return save(selectNewGroup: selectNewGroup)
     }
 
     func beginSheet(for window: NSWindow, completion: @escaping (UUID) -> Void) {
@@ -311,10 +413,10 @@ final class WindowGroupNamePrompt: NSObject, NSTextFieldDelegate {
         confirm.isEnabled = WindowGroups.catalogue.canUseName(field.stringValue, for: group?.id)
     }
 
-    private func save() -> UUID? {
+    private func save(selectNewGroup: Bool = false) -> UUID? {
         if let group {
             return WindowGroups.rename(group.id, to: field.stringValue) ? group.id : nil
         }
-        return WindowGroups.add(field.stringValue)
+        return WindowGroups.add(field.stringValue, selectNewGroup: selectNewGroup)
     }
 }

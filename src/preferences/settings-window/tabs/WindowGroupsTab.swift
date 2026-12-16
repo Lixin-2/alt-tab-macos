@@ -125,12 +125,7 @@ final class WindowGroupsTab: NSView, NSTableViewDataSource, NSTableViewDelegate 
 
     @objc private func deleteGroup() {
         guard let window, let group = selectedGroup else { return }
-        let alert = NSAlert()
-        alert.messageText = String(format: NSLocalizedString("Delete window group “%@”?", comment: ""), group.name)
-        alert.informativeText = NSLocalizedString("Its windows will move to Ungrouped Windows.", comment: "")
-        alert.addButton(withTitle: NSLocalizedString("Cancel", comment: ""))
-        alert.addButton(withTitle: NSLocalizedString("Delete", comment: "")).hasDestructiveAction = true
-        alert.beginSheetModal(for: window) { response in
+        WindowGroupDeletePrompt.alert(for: group).beginSheetModal(for: window) { response in
             if response == .alertSecondButtonReturn { WindowGroups.remove(group.id) }
         }
     }
